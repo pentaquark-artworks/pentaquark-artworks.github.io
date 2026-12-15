@@ -117,7 +117,7 @@ html[data-lang="en"] .lang-ja {
   flex: none;
   display: flex;
   align-items: stretch;
-  margin-left: 32px;
+  margin-left: 80px;
   border: 1px solid var(--line);
 }
 
@@ -146,6 +146,13 @@ html[data-lang="en"] .lang-ja {
 .lang-switch button[aria-pressed="true"] {
   background: var(--band);
   color: var(--ink);
+}
+
+/* 横に広い画面では、ヘッダーを画面の幅いっぱいに使い、ロゴを左端、ナビと言語の切り替えを右端に置く */
+@media (min-width: 1400px) {
+  .top-inner {
+    max-width: none;
+  }
 }
 
 /* 薄い背景を横幅いっぱいに敷く帯 */
