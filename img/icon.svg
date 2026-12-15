@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 仮アイコン。正式なロゴが決まったら差し替える -->
+  <rect width="64" height="64" rx="14" fill="#69679e"/>
+  <path d="M8 56V38h10v-8h8v26zM28 56V22h4v-6h6v6h4v34zM44 56V34h12v22z" fill="#fff"/>
+</svg>

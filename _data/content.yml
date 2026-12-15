@@ -1,0 +1,331 @@
+# サイトに表示する文章をまとめたファイル。
+# ここを書き換えて保存すると、1〜2分でサイトに反映されます。
+#
+# 書き方のきまり
+# - 「項目名: 文章」の形で書く。コロン（:）の後ろには半角スペースを1つ入れる
+# - 先頭が @ の文章や、途中に「: 」（半角コロンと空白）を含む文章は "" で囲む
+# - 文章の先頭に " を使うときは、全体を '' で囲む（例: '"作品名"（仮）'）
+# - 行頭の字下げ（半角スペース）はそろえる。タブは使わない
+# - 「- 」で始まる行は、一覧のひとつ分
+# - 「ここに○○が入ります」と書いてあるところは、まだ差し替え前
+
+# サイト全体
+site:
+  name: PentaQuark
+  name_en: ペンタクォーク
+  # 公開したときのURL（SNSに貼ったときのカード表示に使う）
+  url: https://pentaquark-artworks.github.io/
+  # URLをSNSに貼ったときに、カードに大きく出す画像（横1200×縦630。なければ行ごと消す。文字だけのカードになる）
+  og_image: img/ogp.jpg
+  description: PentaQuarkは、2021年に集まった創作グループです。小説、音楽、シナリオなど、ジャンルを横断して活動しています。
+  # グループのSNSなど。ABOUT の紹介文の下に出す（書き方はメンバーの sns と同じ。なければ行ごと消す）
+  sns:
+    - label: X
+      url: https://x.com/_PentaQuark
+  # Google アナリティクスの測定ID（G- で始まるもの）。空のあいだは計測しない
+  # 公開した GitHub Pages の上でだけ動き、手元のプレビューでは計測しない
+  analytics_id:
+  # analytics_id を入れたときに、ページのいちばん下に出す断り書き
+  analytics_note:
+    text: このサイトは Google アナリティクスを使っています
+    link_label: Google によるデータの使用について
+    url: https://policies.google.com/technologies/partner-sites?hl=ja
+
+# ページ上部（ヒーロー）
+hero:
+  # キャッチコピー。1行ずつ書くと、その位置で改行される
+  catch:
+    - 創作
+  # キャッチコピーを画像で出すときは「catch_image: img/〇〇.webp」の行を足す（黒い文字で、背景は透明の画像）
+  # そのときも上の catch は消さず、画像の中の文言と合わせておく（画像が読めない人や検索エンジン向けに使う）
+  # キャッチコピーの下に添える一文（なければ行ごと消す）
+  catch_sub: 僕たちは、なにがしたいのか？
+  # 説明文。PCではこの区切りで改行し、スマホでは続けて表示する
+  lead:
+    - 小説、音楽、シナリオなどなど……
+  # キービジュアル（一枚絵）。ページ上部の全面に敷く（例: img/keyvisual.webp。横長 16:9 で、真ん中に文字が重なる）
+  image: img/keyvisual.webp
+  # true にすると、キャッチコピーなどの文字を隠して一枚絵だけを見せる（絵は切らずに全体を出す）
+  # 文字は画面に出ないだけで、読み上げや検索エンジン向けには残る
+  hide_text: true
+  # 一枚絵がないあいだの背景色（文字は白になる。image を書いたときは image が優先）
+  color: "#69679e"
+
+# お知らせ。日付の新しい順に並ぶ（書く順番は自由）。最初の5件だけを出し、残りは「もっと見る」にしまう
+# - date: 日付（2026-12-14 の形）
+# - tag: 種類（例: 公開 / 告知 / イベント / お知らせ）
+# - text: 本文
+# - work: 作品の id（書くと「作品を見る」ボタンが出て、作品の詳細が開く。なければ行ごと消す）
+# - url: 外部へのリンク（書くと「詳しく」リンクが出る。なければ行ごと消す）
+news:
+  - date: 2026-12-16
+    tag: お知らせ
+    text: PentaQuarkのWebサイトを公開しました。
+
+# 作品の種類。CONTENTS の絞り込みタブにこの順で並ぶ（作品がひとつもない種類は、タブに出さない）
+# - id: 半角英数字の識別名（作品の kind に書くもの）
+# - label: 画面に出す名前
+# - image: その種類の作品に、サムネイル画像がないときに代わりに出す画像（なければ行ごと消す）
+kinds:
+  - id: novel
+    label: 小説
+    image: img/works/novel.webp
+  - id: music
+    label: 音楽
+  - id: video
+    label: 動画
+  - id: game
+    label: ノベルゲーム
+
+# 作品。公開日（date）の新しい順に並ぶ。date のない作品（公開前）は、その後ろにここに書いた順で並ぶ
+# - id: 半角英数字の識別名（他の作品と重ならないもの。お知らせの work に書くもの）
+# - title: 作品名
+# - kind: 種類（上の kinds の id のどれか）
+# - date: 公開日（2026-12-14 の形。公開前なら行ごと消す）
+# - status: 近日公開・制作中などの補足（なければ行ごと消す）
+# - summary: 一覧に出す短い紹介
+# - text: 詳細を開いたときの紹介・あらすじ（途中で改行するときは「text: |-」と書き、次の行から1行ずつ字下げして書く）
+# - image / image_alt: サムネイル画像のファイルと、その説明（なければ行ごと消す）
+# - credits: 担当。role（担当）と name（名前）を1組ずつ
+# - links: 公開先へのリンク。label（ボタンの文字。例: note / pixiv / YouTube / niconico）と url を1組ずつ
+#          公開前で、まだリンクがないときは行ごと消す
+works:
+  - id: bss
+    title: ビー・エス・エス
+    kind: novel
+    date: 2026-12-14
+    summary: 「ビー・エス・エス」を知った男が、ベンゾジアゼピンと残余型ライフコースと自傷のカクテルを飲んだらこうなった的な小説です。なんとでも言え。
+    text: 「ビー・エス・エス」を知った男が、ベンゾジアゼピンと残余型ライフコースと自傷のカクテルを飲んだらこうなった的な小説です。なんとでも言え。
+    credits:
+      - role: 執筆
+        name: 加藤 世以知
+    links:
+      - label: カクヨム
+        url: https://kakuyomu.jp/works/11054822669132717713
+
+  - id: iegamo-tenku
+    title: 天空
+    kind: novel
+    date: 2026-12-14
+    summary: 見ろ　人がゴミのようだ！
+    text: 見ろ　人がゴミのようだ！
+    credits:
+      - role: 執筆
+        name: 俺が竜宮さんと一緒に武装蜂起して国会を占拠する夢小説
+    links:
+      - label: note
+        url: https://note.com/wise_nerine3703/n/na09bdb7d2eb2
+
+  - id: kirino-osanasa-to-maboroshi
+    title: 幼さと幻
+    kind: music
+    date: 2022-08-29
+    summary: 一曲目。夏の曲です。
+    text: 一曲目。夏の曲です。
+    image: img/works/kirino-osanasa-to-maboroshi.webp
+    image_alt: 「幼さと幻」の動画のサムネイル
+    credits:
+      - role: 音楽
+        name: 霧乃 なぎせ
+      - role: 歌唱
+        name: 知声
+    links:
+      - label: YouTube
+        url: https://youtu.be/EBN3oWv77W8
+
+  - id: kirino-paranoise
+    title: パラノイズ
+    kind: music
+    date: 2022-12-28
+    summary: 二曲目。2022年の某アニメの影響でバンドっぽさを作りたかった曲です。
+    text: 二曲目。2022年の某アニメの影響でバンドっぽさを作りたかった曲です。
+    image: img/works/kirino-paranoise.webp
+    image_alt: 「パラノイズ」の動画のサムネイル
+    credits:
+      - role: 音楽
+        name: 霧乃 なぎせ
+      - role: 歌唱
+        name: 知声
+    links:
+      - label: YouTube
+        url: https://youtu.be/Ak0rzXQvBc8
+
+  - id: kirino-kuchizusamu
+    title: 口遊む
+    kind: music
+    date: 2023-05-29
+    summary: 三曲目。人生観の曲です（全部そうかも）。
+    text: 三曲目。人生観の曲です（全部そうかも）。
+    image: img/works/kirino-kuchizusamu.webp
+    image_alt: 「口遊む」の動画のサムネイル
+    credits:
+      - role: 音楽
+        name: 霧乃 なぎせ
+      - role: 歌唱
+        name: 知声
+    links:
+      - label: YouTube
+        url: https://youtu.be/-GQ5P1BEaWU
+
+  - id: kirino-384400
+    title: 音楽−384400
+    kind: music
+    date: 2023-11-02
+    summary: 四曲目。理想まで384400kmある曲です。
+    text: |-
+      ボカロ曲の匿名投稿イベント「無色透名祭Ⅱ」の参加曲です。
+      四曲目。理想まで384400kmある曲です。
+    image: img/works/kirino-384400.webp
+    image_alt: 無色透名祭Ⅱのロゴ
+    credits:
+      - role: 音楽
+        name: 霧乃 なぎせ
+      - role: 歌唱
+        name: 知声
+    links:
+      - label: niconico
+        url: https://www.nicovideo.jp/watch/so42900206
+
+  - id: christmas-party
+    title: '"Christmas Party"（仮）'
+    kind: game
+    status: 制作中
+    summary: '"クリスマス"を諦めきれない青年たちの物語'
+    text: '"クリスマス"を諦めきれない青年たちの物語'
+    credits:
+      - role: 原案・企画・シナリオ
+        name: 加藤 世以知
+      - role: プロデューサー・スクリプト
+        name: 七瀬 陽
+
+# 団体の紹介。1つが1段落になる
+about:
+  - 2021年に集まった、小説・音楽・映像・ノベルゲームなど、ジャンルを横断して活動する創作グループです。
+  - ふだんはオンラインで集まり、個人制作やグループでの活動を行っています。
+
+# メンバー。上から順に並ぶ
+# - name: 名前
+# - name_en: 名前のローマ字（なければ行ごと消す）
+# - role: 担当（複数あるときは「 / 」で区切る。小説 → シナリオ → 音楽 → 動画 → イラスト → プログラム → 企画 → 用務員 の順に並べる）
+# - comment: ひとこと（なければ行ごと消す）
+# - icon: アイコン画像のファイル（img/members/ に置く。正方形。なければ行ごと消す。名前の1文字目を出す）
+#         画像がまだなく、名前の1文字目の代わりに灰色の人型を出したいときは「icon: person」と書く
+# - sns: SNSなどへのリンク。label（ボタンの文字）と url を1組ずつ（なければ行ごと消す）
+#        label が X / YouTube / GitHub / note / pixiv / niconico のときはそのロゴ、ほかはリンクの印が付く
+members:
+  - name: 加藤 世以知
+    name_en: KATO SEICHI
+    role: 小説 / シナリオ
+    icon: img/members/kato-seichi.webp
+    comment: 自分にできることを、精一杯やって参りたいと思います。何卒よろしくお願いします。
+    sns:
+      - label: カクヨム
+        url: https://kakuyomu.jp/users/seichi_katoh
+
+  - name: 霧乃 なぎせ
+    name_en: KIRINO NAGISE
+    role: 小説 / 音楽
+    icon: img/members/kirino-nagise.webp
+    comment: ボカロ曲（広義）を作ったり、文章を書いたりします。夢は美少女ボカロPです。お手柔らかに。
+    sns:
+      - label: YouTube
+        url: https://youtube.com/channel/UCfM3e-VfOTL4GIl-OrawoRA
+      - label: niconico
+        url: https://www.nicovideo.jp/user/125702321
+      - label: X
+        url: https://x.com/kirino_nagise
+
+  - name: 俺が竜宮さんと一緒に武装蜂起して国会を占拠する夢小説
+    name_en: ORE GA RYUGU-SAN TO ISSHO NI BUSOHOKI SHITE KOKKAI WO SENKYO SURU YUMESYOSETU
+    role: 小説
+    comment: 夢小説と呼んでください。あなたに、幸あらんことを。
+    sns:
+      - label: note
+        url: https://note.com/wise_nerine3703
+
+  - name: 縫山 ぬい
+    name_en: NUIYAMA NUI
+    role: 音楽 / 動画 / イラスト
+    icon: person
+
+  - name: 七瀬 陽
+    name_en: NANASE HARU
+    role: プログラム / 用務員
+    icon: img/members/nanase-haru.webp
+    comment: PentaQuarkの何でも屋さんです。たまにエッセイを書いたり消したりしています。
+    sns:
+      - label: note
+        url: https://note.com/nanaharu7
+      - label: GitHub
+        url: https://github.com/nanaharu7
+      - label: YouTube
+        url: https://www.youtube.com/@nanaharu7
+      - label: X
+        url: https://x.com/_nanaharu7
+      - label: Portfolio
+        url: https://nanaharu7.github.io/
+
+# お問い合わせ
+contact:
+  lead: ご質問、企画のご提案などは、下記よりご連絡ください。
+  note: いただいた内容は、返信のためだけに使います。
+  # Formspree のフォームID（https://formspree.io/f/〇〇〇 の〇〇〇の部分）
+  # 空のあいだは、フォームの代わりに「準備中」と表示する
+  formspree: xpprdovw
+
+# 二次創作。CONTENTS の下の「Inspired」に並ぶ（書き方は上の works と同じ。ひとつもなければ、セクションごと出さない）
+# 元の作品の権利表記（© 〇〇）は text の最後に書く
+# 元にした曲・使った曲は、credits に「name: 曲名 / 作った人 様」の形で書く（role は 原曲・楽曲 など）
+fanworks:
+  - id: nanase-tensei
+    title: 転生
+    kind: video
+    date: 2026-12-15
+    summary: 命を紡ぐ「転生」の物語
+    text: |-
+      命を紡ぐ「転生」の物語。
+      「Sky 星を紡ぐ子どもたち」のゲーム内映像で作った、ファンメイドのPVです。
+
+      © thatgamecompany
+    image: img/works/nanase-tensei.webp
+    image_alt: 「転生」の題字と、Sky の雨の森
+    credits:
+      - role: 映像
+        name: 七瀬 陽
+      - role: 楽曲
+        name: ALIVE / D'elf 様
+    links:
+      - label: YouTube
+        url: https://youtu.be/bCDmVvmLfn4
+
+  - id: kirino-suisei-honeymoon
+    title: 彗星ハネムーン（霧乃なぎせRemix）
+    kind: music
+    date: 2022-10-11
+    summary: 夜の街をイメージして作りました。
+    text: |-
+      ナユタン星人様の「彗星ハネムーン」を、Remixさせていただきました。
+      夜の街をイメージして作りました。少しは大人っぽくできているでしょうか……？
+    image: img/works/kirino-suisei-honeymoon.webp
+    image_alt: 「彗星ハネムーン」Remixのサムネイル
+    credits:
+      - role: 原曲
+        name: 彗星ハネムーン / ナユタン星人 様
+      - role: Remix
+        name: 霧乃 なぎせ
+      - role: 歌唱
+        name: 初音ミク
+    links:
+      - label: YouTube
+        url: https://youtu.be/Vf8RmFG8KVs
+
+# 借りた写真などの出典。ページのいちばん下に小さく出す（なければ行ごと消す）
+# - use: どこに使っているか
+# - author / author_url: 撮影者・作者の名前と、そのページ
+# - source / source_url: 配布しているサイトの名前と、素材のページ
+credits:
+  - use: 小説のサムネイル
+    author: Abinash Jothimani
+    author_url: https://unsplash.com/ja/@eyed?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText
+    source: Unsplash
+    source_url: https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB%E3%81%AE%E4%B8%8A%E3%81%AB%E7%BD%AE%E3%81%8B%E3%82%8C%E3%81%9F%E9%96%8B%E3%81%84%E3%81%9F%E6%9C%AC-P4KX6qSaBcY?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText

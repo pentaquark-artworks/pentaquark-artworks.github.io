@@ -1,0 +1,4 @@
+# 手元のプレビュー用（tools/preview.bat が作る）
+.venv/
+preview.html
+__pycache__/

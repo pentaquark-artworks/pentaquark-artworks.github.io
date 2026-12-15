@@ -1,85 +1,320 @@
+---
+# 文章は _data/content.yml にまとめている。ここではレイアウトだけを扱う
+---
+{%- assign c = site.data.content -%}
 <!doctype html>
 <html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>まちカド | クリエイター集団</title>
-  <meta name="description" content="ゲーム・小説・映像を作る5人のクリエイター集団「まちカド」。">
-  <meta property="og:title" content="まちカド">
-  <meta property="og:description" content="ゲーム・小説・映像を作る5人のクリエイター集団。">
+  <title>{{ c.site.name }} | {{ c.site.name_en }}</title>
+  <meta name="description" content="{{ c.site.description | escape }}">
+  <!-- URLをSNSに貼ったときのカード表示 -->
   <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ c.site.url }}">
+  <meta property="og:title" content="{{ c.site.name }} | {{ c.site.name_en }}">
+  <meta property="og:description" content="{{ c.site.description | escape }}">
+  {%- if c.site.og_image %}
+  <meta property="og:image" content="{{ c.site.url }}{{ c.site.og_image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {%- else %}
+  <meta name="twitter:card" content="summary">
+  {%- endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  {%- if jekyll.environment == "production" and c.site.analytics_id %}
+  <!-- アクセス解析（Google アナリティクス）。手元のプレビューでは計測しない -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ c.site.analytics_id | url_encode }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', {{ c.site.analytics_id | jsonify }});
+  </script>
+  {%- endif %}
 </head>
 <body>
-  <header class="site-header">
-    <a class="logo" href="#top">まちカド</a>
-    <nav>
-      <a href="#about">About</a>
-      <a href="#works">Works</a>
-      <a href="#members">Members</a>
-      <a href="#contact">Contact</a>
-    </nav>
+  <!-- SNSのロゴ（Simple Icons 16.41.0, CC0）。メンバーのリンクの文字に合わせて出す -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></symbol>
+    <symbol id="icon-youtube" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24"><path d="M0 .279c4.623 0 10.953-.235 15.498-.117 6.099.156 8.39 2.813 8.468 9.374.077 3.71 0 14.335 0 14.335h-6.598c0-9.296.04-10.83 0-13.759-.078-2.578-.814-3.807-2.795-4.041-2.097-.235-7.975-.04-7.975-.04v17.84H0Z"/></symbol>
+    <symbol id="icon-pixiv" viewBox="0 0 24 24"><path d="M4.94 0A4.953 4.953 0 0 0 0 4.94v14.12A4.953 4.953 0 0 0 4.94 24h14.12A4.953 4.953 0 0 0 24 19.06c-.014 1.355 0-14.12 0-14.12A4.953 4.953 0 0 0 19.06 0Zm1.783 5.465h.904a.37.37 0 0 1 .31.17l.752 1.17a6.172 6.172 0 0 1 10.01 4.834 6.172 6.172 0 0 1-9.394 5.265v2.016a.37.37 0 0 1-.37.367H6.724a.37.37 0 0 1-.37-.367V5.834a.37.37 0 0 1 .37-.37m5.804 2.951a3.222 3.222 0 1 0-.002 6.443 3.222 3.222 0 0 0 .002-6.443"/></symbol>
+    <symbol id="icon-niconico" viewBox="0 0 24 24"><path d="M.4787 7.534v12.1279A2.0213 2.0213 0 0 0 2.5 21.6832h2.3888l1.323 2.0948a.4778.4778 0 0 0 .4043.2205.4778.4778 0 0 0 .441-.2205l1.323-2.0948h6.9828l1.323 2.0948a.4778.4778 0 0 0 .441.2205c.1838 0 .3308-.0735.4043-.2205l1.323-2.0948h2.6462a2.0213 2.0213 0 0 0 2.0213-2.0213V7.5339a2.0213 2.0213 0 0 0-2.0213-1.9845h-7.681l4.4468-4.4469L17.1637 0l-5.1452 5.1452L6.8 0 5.6973 1.1025l4.4102 4.4102H2.5367a2.0213 2.0213 0 0 0-2.058 2.058z"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="top-inner">
+      <a class="logo" href="#">{{ c.site.name }}</a>
+      <nav class="nav">
+        <a href="#news">News</a>
+        <a href="#contents">Contents</a>
+        {%- if c.fanworks.size > 0 %}
+        <a href="#inspired">Inspired</a>
+        {%- endif %}
+        <a href="#about">About</a>
+        <a href="#members">Members</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <p class="hero-en">Machikado</p>
-      <h1>街の角で、<br>ものがたりが出会う。</h1>
-      <p class="hero-sub">ゲーム・小説・映像をつくる、5人のクリエイター集団。</p>
-    </section>
-
-    <section id="about" class="section">
-      <h2>About</h2>
-      <p>まちカドは、ゲーム・小説・映像などを制作する5人のチームです。</p>
-      <p>街角でふと誰かと出会うように、作品を通じて新しい出会いが生まれる場所を目指しています。</p>
-      <!-- TODO: 団体の紹介文を差し替え -->
-    </section>
-
-    <section id="works" class="section">
-      <h2>Works</h2>
-      <div class="cards">
-        <article class="card">
-          <span class="tag">Game</span>
-          <h3>作品タイトル(仮)</h3>
-          <p>作品の紹介文がここに入ります。</p>
-        </article>
-        <article class="card">
-          <span class="tag">Novel</span>
-          <h3>作品タイトル(仮)</h3>
-          <p>作品の紹介文がここに入ります。</p>
-        </article>
-        <article class="card">
-          <span class="tag">Video</span>
-          <h3>作品タイトル(仮)</h3>
-          <p>作品の紹介文がここに入ります。</p>
-        </article>
+  <main>
+    <!-- 一枚絵（content.yml の hero.image）を全面に敷き、真ん中にキャッチコピーを重ねる。絵がないあいだは hero.color の単色で埋める -->
+    <section class="hero{% if c.hero.image %} has-image{% elsif c.hero.color %} has-color{% endif %}{% if c.hero.hide_text %} text-hidden{% endif %}"{% if c.hero.image == nil and c.hero.color %} style="background: {{ c.hero.color | escape }}"{% endif %}>
+      <div class="hero-visual">
+        {%- if c.hero.image %}
+        <img src="{{ c.hero.image }}" alt="">
+        {%- elsif c.hero.color %}
+        {%- else %}
+        <span>ここにキービジュアル（一枚絵）が入ります</span>
+        {%- endif %}
+      </div>
+      <div class="hero-inner">
+        <p class="hero-name">{{ c.site.name_en }}</p>
+        {%- if c.hero.catch_image %}
+        <!-- キャッチコピーを画像で出す。文字は代わりのテキスト（alt）に入れる -->
+        <h1 class="catch"><img class="catch-image" src="{{ c.hero.catch_image }}" alt="{{ c.hero.catch | join: "" | escape }}">{% if c.hero.catch_sub %}<span class="catch-sub">{{ c.hero.catch_sub | escape }}</span>{% endif %}</h1>
+        {%- else %}
+        <h1 class="catch">{% for line in c.hero.catch %}{{ line | escape }}{% unless forloop.last %}<br>{% endunless %}{% endfor %}{% if c.hero.catch_sub %}<span class="catch-sub">{{ c.hero.catch_sub | escape }}</span>{% endif %}</h1>
+        {%- endif %}
+        <p class="hero-lead">{% for line in c.hero.lead %}{{ line | escape }}{% unless forloop.last %}<br class="pc-only">{% endunless %}{% endfor %}</p>
       </div>
     </section>
 
-    <section id="members" class="section">
-      <h2>Members</h2>
-      <ul class="members">
-        <li><span class="avatar" aria-hidden="true"></span><strong>メンバーA</strong><small>役割</small></li>
-        <li><span class="avatar" aria-hidden="true"></span><strong>メンバーB</strong><small>役割</small></li>
-        <li><span class="avatar" aria-hidden="true"></span><strong>メンバーC</strong><small>役割</small></li>
-        <li><span class="avatar" aria-hidden="true"></span><strong>メンバーD</strong><small>役割</small></li>
-        <li><span class="avatar" aria-hidden="true"></span><strong>メンバーE</strong><small>役割</small></li>
-      </ul>
+    <section id="news" class="section">
+      <div class="section-inner">
+        <h2 class="heading">News<span>お知らせ</span></h2>
+        <div class="section-body">
+          {%- assign news = c.news | sort: "date" | reverse %}
+          <!-- 6件目からは「もっと見る」の中にしまう -->
+          <ul class="news">
+            {%- for item in news %}
+            {%- if forloop.index == 6 %}
+          </ul>
+          <details class="news-more">
+            <summary>もっと見る</summary>
+            <ul class="news">
+            {%- endif %}
+            <li class="news-item">
+              <time datetime="{{ item.date | date: "%Y-%m-%d" }}">{{ item.date | date: "%Y.%m.%d" }}</time>
+              <span class="news-tag">{{ item.tag | escape }}</span>
+              <p class="news-text">{{ item.text | escape }}</p>
+              {%- if item.work or item.url %}
+              <span class="news-links">
+                {%- if item.work %}<button class="news-work" type="button" data-work="{{ item.work }}">作品を見る</button>{% endif %}
+                {%- if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">詳しく →</a>{% endif %}
+              </span>
+              {%- endif %}
+            </li>
+            {%- endfor %}
+          </ul>
+          {%- if news.size > 5 %}
+          </details>
+          {%- endif %}
+        </div>
+      </div>
+    </section>
+
+    {%- comment %}1回目はオリジナル作品（works）、2回目は二次創作（fanworks）。カードの作りは同じ{% endcomment %}
+    {%- for group in (1..2) %}
+    {%- if group == 1 %}{% assign group_works = c.works %}{% else %}{% assign group_works = c.fanworks %}{% endif %}
+    {%- if group == 2 %}{% unless group_works.size > 0 %}{% continue %}{% endunless %}{% endif %}
+    {%- if group == 1 %}
+    <section id="contents" class="section band">
+      <div class="section-inner">
+        <h2 class="heading">Contents<span>作品</span></h2>
+    {%- else %}
+    <section id="inspired" class="section band">
+      <div class="section-inner">
+        <h2 class="heading">Inspired<span>二次創作</span></h2>
+    {%- endif %}
+        <div class="section-body">
+          {%- if group == 1 %}
+          <!-- 絞り込みは JavaScript が使えるときだけ出す -->
+          <div class="filters" role="group" aria-label="作品の種類で絞り込む" hidden>
+            <button type="button" data-kind="" aria-pressed="true">すべて</button>
+            {%- for kind in c.kinds %}
+            {%- assign kind_works = c.works | where: "kind", kind.id %}
+            {%- if kind_works.size > 0 %}
+            <button type="button" data-kind="{{ kind.id }}" aria-pressed="false">{{ kind.label | escape }}</button>
+            {%- endif %}
+            {%- endfor %}
+          </div>
+          {%- endif %}
+          <!-- 公開日の新しい順に並べ、公開日のない作品（公開前）は書いた順で後ろに置く -->
+          {%- assign dated = group_works | sort: "date" | reverse %}
+          {%- assign member_names = c.members | map: "name" %}
+          <ul class="works">
+            {%- for pass in (1..2) %}
+            {%- if pass == 1 %}{% assign list = dated %}{% else %}{% assign list = group_works %}{% endif %}
+            {%- for work in list %}
+            {%- if pass == 1 and work.date == nil %}{% continue %}{% endif %}
+            {%- if pass == 2 and work.date %}{% continue %}{% endif %}
+            {%- assign kind_label = work.kind %}
+            {%- assign kind_image = nil %}
+            {%- for kind in c.kinds %}{% if kind.id == work.kind %}{% assign kind_label = kind.label %}{% assign kind_image = kind.image %}{% endif %}{% endfor %}
+            <li data-kind="{{ work.kind }}"><button class="work" type="button" data-work="{{ work.id }}">
+              {%- if work.image %}
+              <span class="thumb"><img src="{{ work.image }}" alt="" loading="lazy"></span>
+              {%- elsif kind_image %}
+              <span class="thumb"><img src="{{ kind_image }}" alt="" loading="lazy"></span>
+              {%- elsif work.kind == "novel" %}
+              <span class="thumb book"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-4.5-3-10.5-4-17-3v26c6.5-1 12.5 0 17 3 4.5-3 10.5-4 17-3V10c-6.5-1-12.5 0-17 3zM24 13v26"/></svg></span>
+              {%- else %}
+              <span class="thumb empty">Coming soon</span>
+              {%- endif %}
+              <span class="work-body">
+                <span class="kind">{{ kind_label | escape }}{% if work.date %}<time datetime="{{ work.date | date: "%Y-%m-%d" }}">{{ work.date | date: "%Y.%m.%d" }}</time>{% endif %}{% if work.status %}<em>{{ work.status | escape }}</em>{% endif %}</span>
+                <span class="title">{{ work.title | escape }}</span>
+                {%- comment %}作った人の名前。クレジットのうちメンバーだけを、同じ人は1回にして並べる{% endcomment %}
+                {%- assign creators = "" %}
+                {%- for credit in work.credits %}{% if member_names contains credit.name %}{% if creators == "" %}{% assign creators = credit.name %}{% else %}{% assign creators = creators | append: "|" | append: credit.name %}{% endif %}{% endif %}{% endfor %}
+                {%- assign creators = creators | split: "|" | uniq %}
+                {%- if creators.size > 0 %}
+                <span class="creators">{{ creators | join: "・" | escape }}</span>
+                {%- endif %}
+                <span class="summary">{{ work.summary | escape }}</span>
+              </span>
+            </button></li>
+            {%- endfor %}
+            {%- endfor %}
+          </ul>
+        </div>
+      </div>
+    </section>
+    {%- endfor %}
+
+    <section id="about" class="section">
+      <div class="section-inner">
+        <h2 class="heading">About<span>{{ c.site.name }}について</span></h2>
+        <div class="section-body">
+          <div class="about">
+            {%- for paragraph in c.about %}
+            <p>{{ paragraph | escape }}</p>
+            {%- endfor %}
+            {%- if c.site.sns %}
+            <ul class="sns about-sns">
+              {%- for link in c.site.sns %}
+              {%- assign service = link.label | downcase %}
+              {%- case service %}
+              {%- when "x", "twitter" %}{% assign icon = "x" %}
+              {%- when "youtube" %}{% assign icon = "youtube" %}
+              {%- when "github" %}{% assign icon = "github" %}
+              {%- when "note" %}{% assign icon = "note" %}
+              {%- when "pixiv" %}{% assign icon = "pixiv" %}
+              {%- when "niconico", "ニコニコ", "ニコニコ動画" %}{% assign icon = "niconico" %}
+              {%- else %}{% assign icon = "link" %}
+              {%- endcase %}
+              <li><a href="{{ link.url }}" target="_blank" rel="noopener"><svg class="sns-icon" aria-hidden="true"><use href="#icon-{{ icon }}"></use></svg>{{ link.label | escape }}</a></li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="members" class="section band">
+      <div class="section-inner">
+        <h2 class="heading">Members<span>メンバー</span></h2>
+        <div class="section-body">
+          <ul class="members">
+            {%- for member in c.members %}
+            <li class="member">
+              {%- if member.icon == "person" %}
+              <span class="avatar person" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="25" r="11"/><path d="M11 64c0-13 9.4-22 21-22s21 9 21 22z"/></svg></span>
+              {%- elsif member.icon %}
+              <img class="avatar" src="{{ member.icon }}" alt="" loading="lazy">
+              {%- else %}
+              <span class="avatar empty" aria-hidden="true">{{ member.name | slice: 0 }}</span>
+              {%- endif %}
+              <p class="member-role">{{ member.role | escape }}</p>
+              <p class="member-name">{{ member.name | escape }}{% if member.name_en %}<span>{{ member.name_en | escape }}</span>{% endif %}</p>
+              {%- if member.comment %}
+              <p class="member-comment">{{ member.comment | escape }}</p>
+              {%- endif %}
+              {%- if member.sns %}
+              <ul class="sns">
+                {%- for link in member.sns %}
+                {%- assign service = link.label | downcase %}
+                {%- case service %}
+                {%- when "x", "twitter" %}{% assign icon = "x" %}
+                {%- when "youtube" %}{% assign icon = "youtube" %}
+                {%- when "github" %}{% assign icon = "github" %}
+                {%- when "note" %}{% assign icon = "note" %}
+                {%- when "pixiv" %}{% assign icon = "pixiv" %}
+                {%- when "niconico", "ニコニコ", "ニコニコ動画" %}{% assign icon = "niconico" %}
+                {%- else %}{% assign icon = "link" %}
+                {%- endcase %}
+                <li><a href="{{ link.url }}" target="_blank" rel="noopener"><svg class="sns-icon" aria-hidden="true"><use href="#icon-{{ icon }}"></use></svg>{{ link.label | escape }}</a></li>
+                {%- endfor %}
+              </ul>
+              {%- endif %}
+            </li>
+            {%- endfor %}
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section id="contact" class="section">
-      <h2>Contact</h2>
-      <p>お仕事のご相談・取材・コラボレーションなど、お気軽にご連絡ください。</p>
-      <!-- TODO: 実際の連絡先・SNSリンクに差し替え -->
-      <p class="links">
-        <a class="button" href="mailto:example@example.com">メールで連絡</a>
-        <a class="button ghost" href="#">X (Twitter)</a>
-      </p>
+      <div class="section-inner">
+        <h2 class="heading">Contact<span>お問い合わせ</span></h2>
+        <div class="section-body">
+          <p class="contact-lead">{{ c.contact.lead | escape }}</p>
+          {%- if c.contact.formspree and c.contact.formspree != "" %}
+          <!-- 送信先はFormspree。JavaScriptが使えないときは、そのままFormspreeのページに送られる -->
+          <form class="contact-form" action="https://formspree.io/f/{{ c.contact.formspree }}" method="POST">
+            <label class="field"><span>お名前<em>必須</em></span><input name="name" required autocomplete="name"></label>
+            <label class="field"><span>メールアドレス<em>必須</em></span><input type="email" name="email" required autocomplete="email"></label>
+            <label class="field"><span>件名<em>必須</em></span><input name="_subject" required placeholder="例：作品の掲載について"></label>
+            <label class="field"><span>内容<em>必須</em></span><textarea name="message" rows="6" required></textarea></label>
+            <p class="form-note">{{ c.contact.note | escape }}</p>
+            <button class="button" type="submit">送信する</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+          {%- else %}
+          <p class="contact-pending">お問い合わせフォームは準備中です。</p>
+          {%- endif %}
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <small>&copy; 2026 まちカド</small>
+  <footer class="footer">
+    {%- if c.credits %}
+    <ul class="footer-credits">
+      {%- for credit in c.credits %}
+      <li>{{ credit.use | escape }}：<a href="{{ credit.author_url | escape }}" target="_blank" rel="noopener">{{ credit.author | escape }}</a>（<a href="{{ credit.source_url | escape }}" target="_blank" rel="noopener">{{ credit.source | escape }}</a>）</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    {%- if c.site.analytics_id %}
+    <p class="footer-note">{{ c.site.analytics_note.text | escape }}（<a href="{{ c.site.analytics_note.url | escape }}" target="_blank" rel="noopener">{{ c.site.analytics_note.link_label | escape }}</a>）。</p>
+    {%- endif %}
+    <p>© {{ site.time | date: "%Y" }} {{ c.site.name }}</p>
   </footer>
+
+  <dialog id="detail" class="detail">
+    <div class="detail-player" hidden></div>
+    <img class="detail-image" alt="" hidden>
+    <p class="detail-kind"></p>
+    <h3 class="detail-title" tabindex="-1" autofocus></h3>
+    <p class="detail-text"></p>
+    <dl class="detail-credits" hidden></dl>
+    <div class="detail-links"></div>
+  </dialog>
+
+  <!-- 作品の詳細はデータファイルから書き出し、main.js で読む -->
+  {%- assign all_works = c.works %}
+  {%- if c.fanworks.size > 0 %}{% assign all_works = c.works | concat: c.fanworks %}{% endif %}
+  <script id="works-data" type="application/json">{{ all_works | jsonify }}</script>
+  <script id="kinds-data" type="application/json">{{ c.kinds | jsonify }}</script>
+  <script src="main.js"></script>
 </body>
 </html>

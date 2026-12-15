@@ -1,0 +1,6 @@
+# GitHub Pages（Jekyll）の設定
+# 手元でプレビューを作るための道具は、公開するサイトに含めない
+exclude:
+  - tools/
+  - .venv/
+  - preview.html
