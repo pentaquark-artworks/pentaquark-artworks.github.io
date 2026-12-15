@@ -88,11 +88,21 @@ news_types:
 # - label: 画面に出す名前
 # - label_en: 英語版に出す名前
 # - image: その種類の作品に、サムネイル画像がないときに代わりに出す画像（なければ行ごと消す）
+# - genres: 小区分（なければ行ごと消す）。id・label・label_en・image を1組ずつ書く（作品の genre に id を書く）
+#           絞り込みのタブは大区分の label、作品のカードと詳細には小区分の label を出す
+#           小区分の image がなければ、大区分の image を使う
 kinds:
-  - id: novel
-    label: 小説
-    label_en: Novel
+  - id: literature
+    label: 文芸
+    label_en: Literature
     image: img/works/novel.webp
+    genres:
+      - id: novel
+        label: 小説
+        label_en: Novel
+      - id: essay
+        label: エッセイ
+        label_en: Essay
   - id: music
     label: 音楽
     label_en: Music
@@ -100,14 +110,19 @@ kinds:
     label: 動画
     label_en: Video
   - id: game
-    label: ノベルゲーム
-    label_en: Novel Game
+    label: ゲーム
+    label_en: Game
+    genres:
+      - id: novel-game
+        label: ノベルゲーム
+        label_en: Novel Game
 
 # 作品。公開日（date）の新しい順に並ぶ。date のない作品（公開前）は、その後ろにここに書いた順で並ぶ
 # 連載やエッセイ集など、何回かに分けて出すものは1つの作品にまとめ、entries に各回を書く（最新の回の日付で並ぶ）
 # - id: 半角英数字の識別名（他の作品と重ならないもの。お知らせの work に書くもの）
 # - title: 作品名
 # - kind: 種類（上の kinds の id のどれか）
+# - genre: 小区分（その種類の genres の id のどれか。小区分のない種類なら行ごと消す）
 # - date: 公開日（2026-12-14 の形。公開前なら行ごと消す）
 # - status: 近日公開・制作中・連載中・完結などの補足（なければ行ごと消す）
 # - summary: 一覧に出す短い紹介
@@ -121,7 +136,8 @@ kinds:
 works:
   - id: bss
     title: ビー・エス・エス
-    kind: novel
+    kind: literature
+    genre: novel
     date: 2026-12-14
     summary: 「ビー・エス・エス」を知った男が、ベンゾジアゼピンと残余型ライフコースと自傷のカクテルを飲んだらこうなった的な小説です。なんとでも言え。
     text: 「ビー・エス・エス」を知った男が、ベンゾジアゼピンと残余型ライフコースと自傷のカクテルを飲んだらこうなった的な小説です。なんとでも言え。
@@ -134,7 +150,8 @@ works:
 
   - id: iegamo-tenku
     title: 天空
-    kind: novel
+    kind: literature
+    genre: novel
     date: 2026-12-14
     summary: 見ろ　人がゴミのようだ！
     text: 見ろ　人がゴミのようだ！
@@ -218,6 +235,7 @@ works:
   - id: christmas-party
     title: '"Christmas Party"（仮）'
     kind: game
+    genre: novel-game
     status: 制作中
     summary: '"クリスマス"を諦めきれない青年たちの物語'
     text: '"クリスマス"を諦めきれない青年たちの物語'

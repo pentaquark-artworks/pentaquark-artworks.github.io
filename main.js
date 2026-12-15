@@ -2,6 +2,12 @@
 const readData = (id) => JSON.parse(document.getElementById(id).textContent);
 const WORKS = Object.fromEntries(readData("works-data").map((work) => [work.id, work]));
 const KINDS = Object.fromEntries(readData("kinds-data").map((kind) => [kind.id, kind]));
+// 作品の種類の名前。小区分（genre）があればその名前、なければ大区分の名前を出す
+const kindLabel = (work) => {
+  const kind = KINDS[work.kind];
+  const label = kind?.genres?.find((genre) => genre.id === work.genre) ?? kind;
+  return (isEnglish() ? (label?.label_en ?? label?.label) : label?.label) ?? work.kind;
+};
 // 担当・作品の状態などの英語（content.yml の en.terms）。ここにない言葉は日本語のまま出す
 const TERMS = readData("terms-data") ?? {};
 // メンバーの名前のローマ字。英語版のクレジットでは、単語ごとに頭文字だけ大文字にして出す（KATO SEICHI → Kato Seichi）
@@ -167,8 +173,7 @@ const renderWork = (id, fromMember) => {
     image.src = work.image;
     image.alt = work.image_alt ?? "";
   }
-  const kind = KINDS[work.kind];
-  $(".detail-kind").textContent = (isEnglish() ? (kind?.label_en ?? kind?.label) : kind?.label) ?? work.kind;
+  $(".detail-kind").textContent = kindLabel(work);
   $(".detail-title").textContent = work.title;
   // 英語版では、紹介文・あらすじ（日本語だけ）は出さない
   $(".detail-text").textContent = work.text;
@@ -208,7 +213,6 @@ const renderMember = (index) => {
       const work = WORKS[button.dataset.work];
       const roles = (work?.credits ?? []).filter((credit) => credit.name === member.name).map((credit) => term(credit.role));
       if (!roles.length) continue;
-      const kind = KINDS[work.kind];
       const item = Object.assign(document.createElement("button"), { type: "button", className: "member-work" });
       item.dataset.open = work.id;
       const thumb = button.querySelector(".thumb")?.cloneNode(true);
@@ -217,7 +221,7 @@ const renderMember = (index) => {
       body.append(
         Object.assign(document.createElement("span"), {
           className: "kind",
-          textContent: (isEnglish() ? (kind?.label_en ?? kind?.label) : kind?.label) ?? work.kind,
+          textContent: kindLabel(work),
         }),
         Object.assign(document.createElement("span"), { className: "title", textContent: work.title }),
         Object.assign(document.createElement("span"), { className: "creators", textContent: roles.join(" / ") }),

@@ -257,13 +257,14 @@
             {%- assign kind_label = work.kind %}
             {%- assign kind_label_en = work.kind %}
             {%- assign kind_image = nil %}
-            {%- for kind in c.kinds %}{% if kind.id == work.kind %}{% assign kind_label = kind.label %}{% assign kind_label_en = kind.label_en | default: kind.label %}{% assign kind_image = kind.image %}{% endif %}{% endfor %}
+            {%- comment %}小区分（genre）があれば、その名前と画像を優先する。小区分に画像がなければ大区分の画像を使う{% endcomment %}
+            {%- for kind in c.kinds %}{% if kind.id == work.kind %}{% assign kind_label = kind.label %}{% assign kind_label_en = kind.label_en | default: kind.label %}{% assign kind_image = kind.image %}{% for genre in kind.genres %}{% if genre.id == work.genre %}{% assign kind_label = genre.label %}{% assign kind_label_en = genre.label_en | default: genre.label %}{% if genre.image %}{% assign kind_image = genre.image %}{% endif %}{% endif %}{% endfor %}{% endif %}{% endfor %}
             <li data-kind="{{ work.kind }}"><button class="work" type="button" data-work="{{ work.id }}">
               {%- if work.image %}
               <span class="thumb"><img src="{{ work.image }}" alt="" loading="lazy"></span>
               {%- elsif kind_image %}
               <span class="thumb"><img src="{{ kind_image }}" alt="" loading="lazy"></span>
-              {%- elsif work.kind == "novel" %}
+              {%- elsif work.kind == "literature" %}
               <span class="thumb book"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-4.5-3-10.5-4-17-3v26c6.5-1 12.5 0 17 3 4.5-3 10.5-4 17-3V10c-6.5-1-12.5 0-17 3zM24 13v26"/></svg></span>
               {%- else %}
               <span class="thumb empty">Coming soon</span>
