@@ -329,7 +329,14 @@
               {%- assign role_en = "" %}
               {%- for part in role_parts %}{% assign word = c.en.terms[part] | default: part %}{% if role_en == "" %}{% assign role_en = word %}{% else %}{% assign role_en = role_en | append: " / " | append: word %}{% endif %}{% endfor %}
               <p class="member-role"><span class="lang-ja">{{ member.role | escape }}</span><span class="lang-en">{{ role_en | escape }}</span></p>
-              <p class="member-name">{{ member.name | escape }}{% if member.name_en %}<span>{{ member.name_en | escape }}</span>{% endif %}</p>
+              <p class="member-name lang-ja">{{ member.name | escape }}{% if member.name_en %}<span>{{ member.name_en | escape }}</span>{% endif %}</p>
+              {%- comment %}英語版では、ローマ字（頭文字だけ大文字）を大きく出し、日本語の名前を小さく添える{% endcomment %}
+              {%- if member.name_en %}
+              {%- capture member_name_en %}{% assign words = member.name_en | split: " " %}{% for word in words %}{{ word | capitalize }}{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}{% endcapture %}
+              <p class="member-name lang-en">{{ member_name_en | escape }}<span>{{ member.name | escape }}</span></p>
+              {%- else %}
+              <p class="member-name lang-en">{{ member.name | escape }}</p>
+              {%- endif %}
               {%- if member.comment %}
               <p class="member-comment lang-ja">{{ member.comment | escape }}</p>
               {%- endif %}
