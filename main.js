@@ -1,7 +1,50 @@
 // 作品の詳細は _data/content.yml から書き出されたものを読む。一覧のボタンの data-work と id を対応させる
 const readData = (id) => JSON.parse(document.getElementById(id).textContent);
 const WORKS = Object.fromEntries(readData("works-data").map((work) => [work.id, work]));
-const KIND_LABELS = Object.fromEntries(readData("kinds-data").map((kind) => [kind.id, kind.label]));
+const KINDS = Object.fromEntries(readData("kinds-data").map((kind) => [kind.id, kind]));
+// 担当・作品の状態などの英語（content.yml の en.terms）。ここにない言葉は日本語のまま出す
+const TERMS = readData("terms-data") ?? {};
+// メンバーの名前のローマ字。英語版のクレジットでは、単語ごとに頭文字だけ大文字にして出す（KATO SEICHI → Kato Seichi）
+const titleCase = (text) => text.toLowerCase().replace(/(^|\s)(\S)/g, (_, sep, ch) => sep + ch.toUpperCase());
+const MEMBER_NAMES_EN = Object.fromEntries(
+  readData("members-data")
+    .filter((member) => member.name_en)
+    .map((member) => [member.name, titleCase(member.name_en)]),
+);
+
+// 日本語版・英語版の切り替え。どちらの文章もページに入れておき、<html data-lang> で片方だけを見せる
+const root = document.documentElement;
+const isEnglish = () => root.dataset.lang === "en";
+const term = (word) => (isEnglish() ? (TERMS[word] ?? word) : word);
+const langSwitch = document.querySelector(".lang-switch");
+const placeholders = document.querySelectorAll("[data-placeholder-en]");
+for (const input of placeholders) input.dataset.placeholderJa = input.placeholder;
+
+const setLang = (lang) => {
+  root.dataset.lang = lang;
+  root.lang = lang;
+  for (const button of langSwitch.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+  }
+  for (const input of placeholders) {
+    input.placeholder = lang === "en" ? input.dataset.placeholderEn : input.dataset.placeholderJa;
+  }
+  // 作品の詳細を開いたまま切り替えたら、中身を描き直す
+  if (dialog.open && openedWorkId) renderWork(openedWorkId);
+};
+
+langSwitch.hidden = false;
+langSwitch.addEventListener("click", (e) => {
+  const button = e.target.closest("button[data-lang]");
+  if (!button) return;
+  setLang(button.dataset.lang);
+  try {
+    localStorage.setItem("lang", button.dataset.lang);
+  } catch (err) {
+    // 保存を禁止しているブラウザでは、次に開いたときは日本語に戻る
+    console.warn("選んだ言語を保存できませんでした", err);
+  }
+});
 
 // スクロールしたらヘッダーに背景をつける
 const header = document.querySelector(".top");
@@ -35,8 +78,10 @@ const renderCredits = (box, credits) => {
   box.hidden = !credits?.length;
   for (const credit of credits ?? []) {
     box.append(
-      Object.assign(document.createElement("dt"), { textContent: credit.role }),
-      Object.assign(document.createElement("dd"), { textContent: credit.name }),
+      Object.assign(document.createElement("dt"), { textContent: term(credit.role) }),
+      Object.assign(document.createElement("dd"), {
+        textContent: isEnglish() ? (MEMBER_NAMES_EN[credit.name] ?? term(credit.name)) : credit.name,
+      }),
     );
   }
 };
@@ -55,7 +100,8 @@ const renderLinks = (box, work) => {
       box.append(a);
     }
   } else {
-    box.append(Object.assign(document.createElement("p"), { textContent: work.status ?? "準備中" }));
+    const pending = isEnglish() ? "Coming Soon" : "準備中";
+    box.append(Object.assign(document.createElement("p"), { textContent: work.status ? term(work.status) : pending }));
   }
 };
 
@@ -88,7 +134,9 @@ const renderPlayer = (box, work) => {
   return true;
 };
 
-const openWork = (id) => {
+let openedWorkId = null;
+
+const renderWork = (id) => {
   const work = WORKS[id];
   if (!work) throw new Error(`作品の定義がありません: ${id}`);
 
@@ -99,11 +147,19 @@ const openWork = (id) => {
     image.src = work.image;
     image.alt = work.image_alt ?? "";
   }
-  $(".detail-kind").textContent = KIND_LABELS[work.kind] ?? work.kind;
+  const kind = KINDS[work.kind];
+  $(".detail-kind").textContent = (isEnglish() ? (kind?.label_en ?? kind?.label) : kind?.label) ?? work.kind;
   $(".detail-title").textContent = work.title;
+  // 英語版では、紹介文・あらすじ（日本語だけ）は出さない
   $(".detail-text").textContent = work.text;
+  $(".detail-text").hidden = isEnglish();
   renderCredits($(".detail-credits"), work.credits);
   renderLinks($(".detail-links"), work);
+};
+
+const openWork = (id) => {
+  renderWork(id);
+  openedWorkId = id;
   dialog.showModal();
 };
 
@@ -132,7 +188,7 @@ if (form) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     submitButton.disabled = true;
-    showStatus("送信しています…", false);
+    showStatus(isEnglish() ? "Sending…" : "送信しています…", false);
     try {
       const res = await fetch(form.action, {
         method: "POST",
@@ -145,12 +201,20 @@ if (form) {
         throw new Error(detail || `HTTP ${res.status}`);
       }
       form.reset();
-      showStatus("送信しました。内容を確認して、メールでご返信します。", false);
+      showStatus(isEnglish() ? "Sent. We will reply to you by email." : "送信しました。内容を確認して、メールでご返信します。", false);
     } catch (err) {
       console.error("お問い合わせの送信に失敗しました", err);
-      showStatus(`送信できませんでした（${err.message}）。時間をおいて、もう一度お試しください。`, true);
+      showStatus(
+        isEnglish()
+          ? `Could not send (${err.message}). Please try again later.`
+          : `送信できませんでした（${err.message}）。時間をおいて、もう一度お試しください。`,
+        true,
+      );
     } finally {
       submitButton.disabled = false;
     }
   });
 }
+
+// 前に英語版を選んでいたら、入力欄の例文なども英語にそろえる
+setLang(root.dataset.lang);

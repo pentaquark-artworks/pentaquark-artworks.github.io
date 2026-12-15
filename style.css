@@ -58,6 +58,12 @@ a {
   display: none !important;
 }
 
+/* 日本語版・英語版。どちらの文章もページに入れておき、<html data-lang> に合わせて片方だけを見せる */
+html:not([data-lang="en"]) .lang-en,
+html[data-lang="en"] .lang-ja {
+  display: none !important;
+}
+
 /* ヘッダー */
 .top {
   position: fixed;
@@ -89,6 +95,7 @@ a {
 .nav {
   display: flex;
   gap: 32px;
+  margin-left: auto;
 }
 
 .nav a {
@@ -103,6 +110,42 @@ a {
 
 .nav a:hover {
   color: var(--accent);
+}
+
+/* 言語の切り替え。角のない細い枠の中にボタンを並べる。ナビより目立たないよう、枠は薄い線にし、選んでいるほうは薄い背景で示す */
+.lang-switch {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  margin-left: 32px;
+  border: 1px solid var(--line);
+}
+
+.lang-switch button {
+  padding: 7px 14px 6px;
+  border: 0;
+  background: none;
+  font-family: var(--en);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-switch button + button {
+  border-left: 1px solid var(--line);
+}
+
+.lang-switch button:hover {
+  color: var(--accent);
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--band);
+  color: var(--ink);
 }
 
 /* 薄い背景を横幅いっぱいに敷く帯 */
@@ -975,9 +1018,21 @@ a {
   }
 
   .nav {
+    order: 1;
     width: 100%;
     justify-content: space-between;
     gap: 12px;
+  }
+
+  /* 切り替えはロゴと同じ1行目の右端に置き、ナビはその下の行に回す */
+  .lang-switch {
+    margin-left: auto;
+  }
+
+  .lang-switch button {
+    padding: 6px 12px 5px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
   }
 
   .nav a {

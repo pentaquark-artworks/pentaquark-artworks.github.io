@@ -53,29 +53,53 @@ hero:
 
 # お知らせ。日付の新しい順に並ぶ（書く順番は自由）。最初の5件だけを出し、残りは「もっと見る」にしまう
 # - date: 日付（2026-12-14 の形）
-# - tag: 種類（例: 公開 / 告知 / イベント / お知らせ）
+# - type: 種類（下の news_types の id のどれか。release / update / event / info）
 # - text: 本文
 # - work: 作品の id（書くと「作品を見る」ボタンが出て、作品の詳細が開く。なければ行ごと消す）
 # - url: 外部へのリンク（書くと「詳しく」リンクが出る。なければ行ごと消す）
+# - text_en: 英語版の本文（なければ行ごと消す）
+#   英語版では、text_en がなければ「New Release ｜ 作品名」のように、種類と作品名だけを出す
+#   work のないお知らせ（info など）は、text_en を書いたときだけ英語版に出す
 news:
   - date: 2026-12-16
-    tag: お知らせ
+    type: info
     text: PentaQuarkのWebサイトを公開しました。
+    text_en: We have launched the PentaQuark website.
+
+# お知らせの種類。label は日本語版、label_en は英語版に出す名前
+news_types:
+  - id: release
+    label: 新作
+    label_en: New Release
+  - id: update
+    label: 更新
+    label_en: Update
+  - id: event
+    label: イベント
+    label_en: Event
+  - id: info
+    label: お知らせ
+    label_en: News
 
 # 作品の種類。CONTENTS の絞り込みタブにこの順で並ぶ（作品がひとつもない種類は、タブに出さない）
 # - id: 半角英数字の識別名（作品の kind に書くもの）
 # - label: 画面に出す名前
+# - label_en: 英語版に出す名前
 # - image: その種類の作品に、サムネイル画像がないときに代わりに出す画像（なければ行ごと消す）
 kinds:
   - id: novel
     label: 小説
+    label_en: Novel
     image: img/works/novel.webp
   - id: music
     label: 音楽
+    label_en: Music
   - id: video
     label: 動画
+    label_en: Video
   - id: game
     label: ノベルゲーム
+    label_en: Novel Game
 
 # 作品。公開日（date）の新しい順に並ぶ。date のない作品（公開前）は、その後ろにここに書いた順で並ぶ
 # - id: 半角英数字の識別名（他の作品と重ならないもの。お知らせの work に書くもの）
@@ -268,10 +292,50 @@ members:
 # お問い合わせ
 contact:
   lead: ご質問、企画のご提案などは、下記よりご連絡ください。
-  note: いただいた内容は、返信のためだけに使います。
+  note: いただいた情報は、お問い合わせへの返信にのみ使います。
   # Formspree のフォームID（https://formspree.io/f/〇〇〇 の〇〇〇の部分）
   # 空のあいだは、フォームの代わりに「準備中」と表示する
   formspree: xpprdovw
+
+# 英語版（ヘッダー右上の JA / EN で切り替える）で使う文言
+# 英語版では、作品の紹介文・あらすじ、メンバーのひとことは出さない
+# 作品を作った人の名前は、メンバーなら name_en（ローマ字）を出す
+en:
+  # 団体の紹介。1つが1段落になる
+  about:
+    - PentaQuark is a creative group formed in 2021, working across genres such as novels, music, video, and games. We usually meet online and work on both individual and group projects.
+  contact:
+    lead: For questions or project proposals, please contact us using the form below.
+    note: We will use the information you provide only to reply to your inquiry.
+  analytics_note:
+    text: This site uses Google Analytics
+    link_label: How Google uses data
+    url: https://policies.google.com/technologies/partner-sites?hl=en
+  # 担当・作品の状態・名前の英語。メンバーの role（「 / 」で区切ったひとつずつ）、作品の credits の role と name、status に使う
+  # ここにない言葉は、英語版でも日本語のまま出す（メンバーの名前は、members の name_en を使う）
+  terms:
+    小説: Novel
+    シナリオ: Scenario
+    音楽: Music
+    動画: Video
+    イラスト: Illustration
+    プログラム: Programming
+    用務員: Caretaker
+    企画: Planning
+    執筆: Writing
+    歌唱: Vocals
+    楽曲: Music
+    原曲: Original Song
+    映像: Video
+    Remix: Remix
+    原案・企画・シナリオ: Original Story / Planning / Scenario
+    プロデューサー・スクリプト: Producer / Script
+    制作中: In Production
+    近日公開: Coming Soon
+    初音ミク: Hatsune Miku
+    知声: Chis-A
+    彗星ハネムーン / ナユタン星人 様: 彗星ハネムーン / NayutalieN
+    ALIVE / D'elf 様: ALIVE / D'elf
 
 # 二次創作。CONTENTS の下の「Inspired」に並ぶ（書き方は上の works と同じ。ひとつもなければ、セクションごと出さない）
 # 元の作品の権利表記（© 〇〇）は text の最後に書く

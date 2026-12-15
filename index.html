@@ -2,6 +2,15 @@
 # 文章は _data/content.yml にまとめている。ここではレイアウトだけを扱う
 ---
 {%- assign c = site.data.content -%}
+{%- assign all_works = c.works %}
+{%- if c.fanworks.size > 0 %}{% assign all_works = c.works | concat: c.fanworks %}{% endif %}
+{%- comment %}英語版に出せるお知らせ（英語の本文か、つながる作品があるもの）の数。0件なら英語版では News ごと出さない{% endcomment %}
+{%- assign en_news_count = 0 %}
+{%- for item in c.news %}
+{%- assign linked_work = nil %}
+{%- if item.work %}{% assign linked_work = all_works | where: "id", item.work | first %}{% endif %}
+{%- if item.text_en or linked_work %}{% assign en_news_count = en_news_count | plus: 1 %}{% endif %}
+{%- endfor %}
 <!doctype html>
 <html lang="ja">
 <head>
@@ -25,6 +34,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <!-- 日本語版・英語版の切り替え。前に選んだ言語があれば、表示する前にそれにしておく（ちらつかないように、ここで先に決める） -->
+  <script>
+    (() => {
+      let lang = "ja";
+      try {
+        if (localStorage.getItem("lang") === "en") lang = "en";
+      } catch (err) {
+        // 保存を禁止しているブラウザでは、毎回日本語で開く
+        console.warn("前に選んだ言語を読めませんでした", err);
+      }
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+    })();
+  </script>
   <!-- 検索エンジン向けに、団体名・SNS・メンバーを機械が読める形で伝える（画面には出ない） -->
   <script type="application/ld+json">
   {
@@ -103,7 +126,7 @@
     <div class="top-inner">
       <a class="logo" href="#">{{ c.site.name }}</a>
       <nav class="nav">
-        <a href="#news">News</a>
+        <a href="#news"{% if en_news_count == 0 %} class="lang-ja"{% endif %}>News</a>
         <a href="#contents">Contents</a>
         {%- if c.fanworks.size > 0 %}
         <a href="#inspired">Inspired</a>
@@ -112,6 +135,11 @@
         <a href="#members">Members</a>
         <a href="#contact">Contact</a>
       </nav>
+      <!-- 言語の切り替えは JavaScript が使えるときだけ出す -->
+      <div class="lang-switch" role="group" aria-label="Language" hidden>
+        <button type="button" data-lang="ja" aria-pressed="true">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
@@ -138,9 +166,9 @@
       </div>
     </section>
 
-    <section id="news" class="section">
+    <section id="news" class="section{% if en_news_count == 0 %} lang-ja{% endif %}">
       <div class="section-inner">
-        <h2 class="heading">News<span>お知らせ</span></h2>
+        <h2 class="heading">News<span class="lang-ja">お知らせ</span></h2>
         <div class="section-body">
           {%- assign news = c.news | sort: "date" | reverse %}
           <!-- 6件目からは「もっと見る」の中にしまう -->
@@ -149,17 +177,22 @@
             {%- if forloop.index == 6 %}
           </ul>
           <details class="news-more">
-            <summary>もっと見る</summary>
+            <summary><span class="lang-ja">もっと見る</span><span class="lang-en">More</span></summary>
             <ul class="news">
             {%- endif %}
-            <li class="news-item">
+            {%- assign news_type = nil %}
+            {%- for t in c.news_types %}{% if t.id == item.type %}{% assign news_type = t %}{% endif %}{% endfor %}
+            {%- assign news_work = nil %}
+            {%- if item.work %}{% assign news_work = all_works | where: "id", item.work | first %}{% endif %}
+            {%- comment %}英語版では、英語の本文（text_en）か、つながる作品があるお知らせだけを出す{% endcomment %}
+            <li class="news-item{% unless item.text_en or news_work %} lang-ja{% endunless %}">
               <time datetime="{{ item.date | date: "%Y-%m-%d" }}">{{ item.date | date: "%Y.%m.%d" }}</time>
-              <span class="news-tag">{{ item.tag | escape }}</span>
-              <p class="news-text">{{ item.text | escape }}</p>
+              <span class="news-tag"><span class="lang-ja">{{ news_type.label | default: item.type | escape }}</span><span class="lang-en">{{ news_type.label_en | default: item.type | escape }}</span></span>
+              <p class="news-text"><span class="lang-ja">{{ item.text | escape }}</span><span class="lang-en">{% if item.text_en %}{{ item.text_en | escape }}{% else %}{{ news_work.title | escape }}{% endif %}</span></p>
               {%- if item.work or item.url %}
               <span class="news-links">
-                {%- if item.work %}<button class="news-work" type="button" data-work="{{ item.work }}">作品を見る</button>{% endif %}
-                {%- if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">詳しく →</a>{% endif %}
+                {%- if item.work %}<button class="news-work" type="button" data-work="{{ item.work }}"><span class="lang-ja">作品を見る</span><span class="lang-en">View</span></button>{% endif %}
+                {%- if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener"><span class="lang-ja">詳しく</span><span class="lang-en">Details</span> →</a>{% endif %}
               </span>
               {%- endif %}
             </li>
@@ -179,21 +212,21 @@
     {%- if group == 1 %}
     <section id="contents" class="section band">
       <div class="section-inner">
-        <h2 class="heading">Contents<span>作品</span></h2>
+        <h2 class="heading">Contents<span class="lang-ja">作品</span></h2>
     {%- else %}
     <section id="inspired" class="section band">
       <div class="section-inner">
-        <h2 class="heading">Inspired<span>二次創作</span></h2>
+        <h2 class="heading">Inspired<span class="lang-ja">二次創作</span><span class="lang-en">Fan works &amp; remixes</span></h2>
     {%- endif %}
         <div class="section-body">
           {%- if group == 1 %}
           <!-- 絞り込みは JavaScript が使えるときだけ出す -->
           <div class="filters" role="group" aria-label="作品の種類で絞り込む" hidden>
-            <button type="button" data-kind="" aria-pressed="true">すべて</button>
+            <button type="button" data-kind="" aria-pressed="true"><span class="lang-ja">すべて</span><span class="lang-en">All</span></button>
             {%- for kind in c.kinds %}
             {%- assign kind_works = c.works | where: "kind", kind.id %}
             {%- if kind_works.size > 0 %}
-            <button type="button" data-kind="{{ kind.id }}" aria-pressed="false">{{ kind.label | escape }}</button>
+            <button type="button" data-kind="{{ kind.id }}" aria-pressed="false"><span class="lang-ja">{{ kind.label | escape }}</span><span class="lang-en">{{ kind.label_en | default: kind.label | escape }}</span></button>
             {%- endif %}
             {%- endfor %}
           </div>
@@ -208,8 +241,9 @@
             {%- if pass == 1 and work.date == nil %}{% continue %}{% endif %}
             {%- if pass == 2 and work.date %}{% continue %}{% endif %}
             {%- assign kind_label = work.kind %}
+            {%- assign kind_label_en = work.kind %}
             {%- assign kind_image = nil %}
-            {%- for kind in c.kinds %}{% if kind.id == work.kind %}{% assign kind_label = kind.label %}{% assign kind_image = kind.image %}{% endif %}{% endfor %}
+            {%- for kind in c.kinds %}{% if kind.id == work.kind %}{% assign kind_label = kind.label %}{% assign kind_label_en = kind.label_en | default: kind.label %}{% assign kind_image = kind.image %}{% endif %}{% endfor %}
             <li data-kind="{{ work.kind }}"><button class="work" type="button" data-work="{{ work.id }}">
               {%- if work.image %}
               <span class="thumb"><img src="{{ work.image }}" alt="" loading="lazy"></span>
@@ -221,16 +255,18 @@
               <span class="thumb empty">Coming soon</span>
               {%- endif %}
               <span class="work-body">
-                <span class="kind">{{ kind_label | escape }}{% if work.date %}<time datetime="{{ work.date | date: "%Y-%m-%d" }}">{{ work.date | date: "%Y.%m.%d" }}</time>{% endif %}{% if work.status %}<em>{{ work.status | escape }}</em>{% endif %}</span>
+                <span class="kind"><span class="lang-ja">{{ kind_label | escape }}</span><span class="lang-en">{{ kind_label_en | escape }}</span>{% if work.date %}<time datetime="{{ work.date | date: "%Y-%m-%d" }}">{{ work.date | date: "%Y.%m.%d" }}</time>{% endif %}{% if work.status %}<em><span class="lang-ja">{{ work.status | escape }}</span><span class="lang-en">{{ c.en.terms[work.status] | default: work.status | escape }}</span></em>{% endif %}</span>
                 <span class="title">{{ work.title | escape }}</span>
                 {%- comment %}作った人の名前。クレジットのうちメンバーだけを、同じ人は1回にして並べる{% endcomment %}
                 {%- assign creators = "" %}
                 {%- for credit in work.credits %}{% if member_names contains credit.name %}{% if creators == "" %}{% assign creators = credit.name %}{% else %}{% assign creators = creators | append: "|" | append: credit.name %}{% endif %}{% endif %}{% endfor %}
                 {%- assign creators = creators | split: "|" | uniq %}
                 {%- if creators.size > 0 %}
-                <span class="creators">{{ creators | join: "・" | escape }}</span>
+                {%- comment %}英語版では、メンバーの name_en（ローマ字）を単語ごとに頭文字だけ大文字にして出す。空白だけの部分は Liquid が出力を省くので、{{ " " }} で書く{% endcomment %}
+                {%- capture creators_en %}{% for creator in creators %}{% assign creator_en = creator %}{% for member in c.members %}{% if member.name == creator and member.name_en %}{% assign creator_en = member.name_en %}{% endif %}{% endfor %}{% assign words = creator_en | split: " " %}{% for word in words %}{{ word | capitalize }}{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endcapture %}
+                <span class="creators"><span class="lang-ja">{{ creators | join: "・" | escape }}</span><span class="lang-en">{{ creators_en | escape }}</span></span>
                 {%- endif %}
-                <span class="summary">{{ work.summary | escape }}</span>
+                <span class="summary lang-ja">{{ work.summary | escape }}</span>
               </span>
             </button></li>
             {%- endfor %}
@@ -243,11 +279,14 @@
 
     <section id="about" class="section">
       <div class="section-inner">
-        <h2 class="heading">About<span>{{ c.site.name }}について</span></h2>
+        <h2 class="heading">About<span class="lang-ja">{{ c.site.name }}について</span></h2>
         <div class="section-body">
           <div class="about">
             {%- for paragraph in c.about %}
-            <p>{{ paragraph | escape }}</p>
+            <p class="lang-ja">{{ paragraph | escape }}</p>
+            {%- endfor %}
+            {%- for paragraph in c.en.about %}
+            <p class="lang-en">{{ paragraph | escape }}</p>
             {%- endfor %}
             {%- if c.site.sns %}
             <ul class="sns about-sns">
@@ -273,7 +312,7 @@
 
     <section id="members" class="section band">
       <div class="section-inner">
-        <h2 class="heading">Members<span>メンバー</span></h2>
+        <h2 class="heading">Members<span class="lang-ja">メンバー</span></h2>
         <div class="section-body">
           <ul class="members">
             {%- for member in c.members %}
@@ -285,10 +324,14 @@
               {%- else %}
               <span class="avatar empty" aria-hidden="true">{{ member.name | slice: 0 }}</span>
               {%- endif %}
-              <p class="member-role">{{ member.role | escape }}</p>
+              {%- comment %}英語版の担当は、「 / 」で区切ったひとつずつを en.terms で訳す{% endcomment %}
+              {%- assign role_parts = member.role | split: " / " %}
+              {%- assign role_en = "" %}
+              {%- for part in role_parts %}{% assign word = c.en.terms[part] | default: part %}{% if role_en == "" %}{% assign role_en = word %}{% else %}{% assign role_en = role_en | append: " / " | append: word %}{% endif %}{% endfor %}
+              <p class="member-role"><span class="lang-ja">{{ member.role | escape }}</span><span class="lang-en">{{ role_en | escape }}</span></p>
               <p class="member-name">{{ member.name | escape }}{% if member.name_en %}<span>{{ member.name_en | escape }}</span>{% endif %}</p>
               {%- if member.comment %}
-              <p class="member-comment">{{ member.comment | escape }}</p>
+              <p class="member-comment lang-ja">{{ member.comment | escape }}</p>
               {%- endif %}
               {%- if member.sns %}
               <ul class="sns">
@@ -316,22 +359,22 @@
 
     <section id="contact" class="section">
       <div class="section-inner">
-        <h2 class="heading">Contact<span>お問い合わせ</span></h2>
+        <h2 class="heading">Contact<span class="lang-ja">お問い合わせ</span></h2>
         <div class="section-body">
-          <p class="contact-lead">{{ c.contact.lead | escape }}</p>
+          <p class="contact-lead"><span class="lang-ja">{{ c.contact.lead | escape }}</span><span class="lang-en">{{ c.en.contact.lead | default: c.contact.lead | escape }}</span></p>
           {%- if c.contact.formspree and c.contact.formspree != "" %}
           <!-- 送信先はFormspree。JavaScriptが使えないときは、そのままFormspreeのページに送られる -->
           <form class="contact-form" action="https://formspree.io/f/{{ c.contact.formspree }}" method="POST">
-            <label class="field"><span>お名前<em>必須</em></span><input name="name" required autocomplete="name"></label>
-            <label class="field"><span>メールアドレス<em>必須</em></span><input type="email" name="email" required autocomplete="email"></label>
-            <label class="field"><span>件名<em>必須</em></span><input name="_subject" required placeholder="例：作品の掲載について"></label>
-            <label class="field"><span>内容<em>必須</em></span><textarea name="message" rows="6" required></textarea></label>
-            <p class="form-note">{{ c.contact.note | escape }}</p>
-            <button class="button" type="submit">送信する</button>
+            <label class="field"><span><span class="lang-ja">お名前</span><span class="lang-en">Name</span><em><span class="lang-ja">必須</span><span class="lang-en">Required</span></em></span><input name="name" required autocomplete="name"></label>
+            <label class="field"><span><span class="lang-ja">メールアドレス</span><span class="lang-en">Email</span><em><span class="lang-ja">必須</span><span class="lang-en">Required</span></em></span><input type="email" name="email" required autocomplete="email"></label>
+            <label class="field"><span><span class="lang-ja">件名</span><span class="lang-en">Subject</span><em><span class="lang-ja">必須</span><span class="lang-en">Required</span></em></span><input name="_subject" required placeholder="例：作品の掲載について" data-placeholder-en="e.g. About featuring a work"></label>
+            <label class="field"><span><span class="lang-ja">内容</span><span class="lang-en">Message</span><em><span class="lang-ja">必須</span><span class="lang-en">Required</span></em></span><textarea name="message" rows="6" required></textarea></label>
+            <p class="form-note"><span class="lang-ja">{{ c.contact.note | escape }}</span><span class="lang-en">{{ c.en.contact.note | default: c.contact.note | escape }}</span></p>
+            <button class="button" type="submit"><span class="lang-ja">送信する</span><span class="lang-en">Send</span></button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
           {%- else %}
-          <p class="contact-pending">お問い合わせフォームは準備中です。</p>
+          <p class="contact-pending"><span class="lang-ja">お問い合わせフォームは準備中です。</span><span class="lang-en">The contact form is coming soon.</span></p>
           {%- endif %}
         </div>
       </div>
@@ -347,7 +390,10 @@
     </ul>
     {%- endif %}
     {%- if c.site.analytics_id %}
-    <p class="footer-note">{{ c.site.analytics_note.text | escape }}（<a href="{{ c.site.analytics_note.url | escape }}" target="_blank" rel="noopener">{{ c.site.analytics_note.link_label | escape }}</a>）。</p>
+    <p class="footer-note lang-ja">{{ c.site.analytics_note.text | escape }}（<a href="{{ c.site.analytics_note.url | escape }}" target="_blank" rel="noopener">{{ c.site.analytics_note.link_label | escape }}</a>）。</p>
+    {%- if c.en.analytics_note %}
+    <p class="footer-note lang-en">{{ c.en.analytics_note.text | escape }} (<a href="{{ c.en.analytics_note.url | escape }}" target="_blank" rel="noopener">{{ c.en.analytics_note.link_label | escape }}</a>).</p>
+    {%- endif %}
     {%- endif %}
     <p>© {{ site.time | date: "%Y" }} {{ c.site.name }}</p>
   </footer>
@@ -363,10 +409,10 @@
   </dialog>
 
   <!-- 作品の詳細はデータファイルから書き出し、main.js で読む -->
-  {%- assign all_works = c.works %}
-  {%- if c.fanworks.size > 0 %}{% assign all_works = c.works | concat: c.fanworks %}{% endif %}
   <script id="works-data" type="application/json">{{ all_works | jsonify }}</script>
   <script id="kinds-data" type="application/json">{{ c.kinds | jsonify }}</script>
+  <script id="terms-data" type="application/json">{{ c.en.terms | jsonify }}</script>
+  <script id="members-data" type="application/json">[{% for member in c.members %}{"name": {{ member.name | jsonify }}, "name_en": {{ member.name_en | jsonify }}}{% unless forloop.last %}, {% endunless %}{% endfor %}]</script>
   <script src="main.js"></script>
 </body>
 </html>
