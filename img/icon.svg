@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- 仮アイコン。正式なロゴが決まったら差し替える -->
+  <!-- 仮アイコン。正式なロゴが決まったら差し替える。ブラウザのタブに出すアイコン。五角形（ペンタ）の中に Q（クォーク）。Q のしっぽは輪をまたぐ短い線にして、虫眼鏡に見えないようにする -->
   <rect width="64" height="64" rx="14" fill="#69679e"/>
-  <path d="M8 56V38h10v-8h8v26zM28 56V22h4v-6h6v6h4v34zM44 56V34h12v22z" fill="#fff"/>
+  <path d="M32 9 L54 25 L46 51 L18 51 L10 25 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="32" cy="31" r="9" fill="none" stroke="#fff" stroke-width="4.5"/>
+  <path d="M33 35 L39.5 41" stroke="#fff" stroke-width="4.5"/>
 </svg>
