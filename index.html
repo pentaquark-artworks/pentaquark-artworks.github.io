@@ -316,7 +316,9 @@
         <div class="section-body">
           <ul class="members">
             {%- for member in c.members %}
-            <li class="member">
+            <li class="member" data-member="{{ forloop.index0 }}">
+              {%- comment %}アイコンのボタンを押すと、そのメンバーの紹介と作品の一覧をポップアップで出す。ボタンの当たり判定はカード全体に広げる{% endcomment %}
+              <button class="member-open" type="button" aria-haspopup="dialog" aria-label="{{ member.name | escape }}">
               {%- if member.icon == "person" %}
               <span class="avatar person" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="25" r="11"/><path d="M11 64c0-13 9.4-22 21-22s21 9 21 22z"/></svg></span>
               {%- elsif member.icon %}
@@ -324,6 +326,7 @@
               {%- else %}
               <span class="avatar empty" aria-hidden="true">{{ member.name | slice: 0 }}</span>
               {%- endif %}
+              </button>
               {%- comment %}英語版の担当は、「 / 」で区切ったひとつずつを en.terms で訳す{% endcomment %}
               {%- assign role_parts = member.role | split: " / " %}
               {%- assign role_en = "" %}
@@ -406,13 +409,39 @@
   </footer>
 
   <dialog id="detail" class="detail">
-    <div class="detail-player" hidden></div>
-    <img class="detail-image" alt="" hidden>
-    <p class="detail-kind"></p>
-    <h3 class="detail-title" tabindex="-1" autofocus></h3>
-    <p class="detail-text"></p>
-    <dl class="detail-credits" hidden></dl>
-    <div class="detail-links"></div>
+    <!-- 作品の詳細 -->
+    <div class="detail-work">
+      <button class="detail-back" type="button" hidden></button>
+      <div class="detail-player" hidden></div>
+      <img class="detail-image" alt="" hidden>
+      <p class="detail-kind"></p>
+      <h3 class="detail-title" tabindex="-1" autofocus></h3>
+      <p class="detail-text"></p>
+      <dl class="detail-credits" hidden></dl>
+      <div class="detail-links"></div>
+    </div>
+    <!-- メンバーの紹介と、関わった作品の一覧（オリジナル作品と二次創作を1行ずつ並べ、入りきらない分は横にスクロールする） -->
+    <div class="detail-member" tabindex="-1" hidden>
+      <div class="member-profile"></div>
+      <div class="member-works">
+        <section class="member-works-group" data-group="contents" hidden>
+          <h4><span class="lang-ja">オリジナル作品</span><span class="lang-en">Original works</span></h4>
+          <div class="member-works-row">
+            <ul></ul>
+            <button class="row-scroll prev" type="button" aria-label="前へ" hidden>‹</button>
+            <button class="row-scroll next" type="button" aria-label="次へ" hidden>›</button>
+          </div>
+        </section>
+        <section class="member-works-group" data-group="inspired" hidden>
+          <h4><span class="lang-ja">二次創作</span><span class="lang-en">Fan works &amp; remixes</span></h4>
+          <div class="member-works-row">
+            <ul></ul>
+            <button class="row-scroll prev" type="button" aria-label="前へ" hidden>‹</button>
+            <button class="row-scroll next" type="button" aria-label="次へ" hidden>›</button>
+          </div>
+        </section>
+      </div>
+    </div>
   </dialog>
 
   <!-- 作品の詳細はデータファイルから書き出し、main.js で読む -->

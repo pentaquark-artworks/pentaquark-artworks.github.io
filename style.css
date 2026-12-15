@@ -618,6 +618,50 @@ html[data-lang="en"] .lang-ja {
   margin: 0;
 }
 
+/* カードのどこを押しても紹介のポップアップが開くよう、アイコンのボタンの当たり判定をカード全体に広げる。SNS のリンクはその上に重ねる */
+.member {
+  position: relative;
+}
+
+.member-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.member-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.member-open:focus-visible {
+  outline: none;
+}
+
+.member:has(.member-open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+.member .sns {
+  position: relative;
+  z-index: 1;
+}
+
+.member:hover .avatar {
+  border-color: var(--accent);
+}
+
+.member:hover .member-name {
+  color: var(--accent);
+}
+
 /* アイコンは作品の写真より目立たないよう、列の幅より小さく抑える */
 .avatar {
   display: block;
@@ -1008,6 +1052,162 @@ html[data-lang="en"] .lang-ja {
   color: var(--muted);
 }
 
+/* メンバーの紹介から開いた作品では、上にメンバーへ戻るボタンを出す。動画・画像は端まで広げず、ボタンの下に置く */
+.detail-back {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-back:hover {
+  text-decoration: underline;
+}
+
+.detail-back:not([hidden]) ~ .detail-player,
+.detail-back:not([hidden]) ~ .detail-image {
+  width: 100%;
+  margin: 0 0 24px;
+}
+
+.detail-member:focus {
+  outline: none;
+}
+
+/* メンバーの紹介。アイコンを左、担当・名前・ひとことを右に置く */
+.member-profile {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.member-profile .avatar {
+  flex: none;
+  width: 96px;
+  margin: 0;
+}
+
+.member-profile p {
+  margin: 0;
+}
+
+.member-profile .member-name {
+  font-size: 20px;
+}
+
+/* 関わった作品。オリジナル作品と二次創作を1行ずつ並べ、入りきらない分は横にスクロールする */
+.member-works {
+  display: grid;
+  /* 行の中身の幅で枠が広がらないよう、列の最小幅を 0 にする */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.member-works-group h4 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.member-works-row {
+  position: relative;
+}
+
+.member-works-row ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.member-works-row ul::-webkit-scrollbar {
+  display: none;
+}
+
+.member-works-row li {
+  flex: 0 0 180px;
+  scroll-snap-align: start;
+}
+
+.member-work {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.member-work .thumb.book svg {
+  width: 40px;
+}
+
+.member-work-body {
+  display: grid;
+  padding-top: 8px;
+}
+
+.member-work .title {
+  font-size: 14px;
+}
+
+.member-work:hover .thumb {
+  border-color: var(--accent);
+}
+
+.member-work:hover .title {
+  color: var(--accent);
+}
+
+/* 行の左右の丸いボタン。サムネイルの高さの真ん中に、行の端から少しはみ出して置く */
+.row-scroll {
+  position: absolute;
+  top: calc(180px * 9 / 16 / 2);
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgb(31 31 43 / 0.15);
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.row-scroll.prev {
+  left: -14px;
+}
+
+.row-scroll.next {
+  right: -14px;
+}
+
+.row-scroll:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 
 /* 幅が狭いときは、見出しを上・中身を下の1列にする */
 @media (max-width: 900px) {
@@ -1105,6 +1305,10 @@ html[data-lang="en"] .lang-ja {
   .members {
     grid-template-columns: repeat(2, 1fr);
     gap: 28px 16px;
+  }
+
+  .member-profile .avatar {
+    width: 72px;
   }
 
   .button {

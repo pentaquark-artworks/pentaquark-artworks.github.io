@@ -6,10 +6,9 @@ const KINDS = Object.fromEntries(readData("kinds-data").map((kind) => [kind.id, 
 const TERMS = readData("terms-data") ?? {};
 // メンバーの名前のローマ字。英語版のクレジットでは、単語ごとに頭文字だけ大文字にして出す（KATO SEICHI → Kato Seichi）
 const titleCase = (text) => text.toLowerCase().replace(/(^|\s)(\S)/g, (_, sep, ch) => sep + ch.toUpperCase());
+const MEMBERS = readData("members-data");
 const MEMBER_NAMES_EN = Object.fromEntries(
-  readData("members-data")
-    .filter((member) => member.name_en)
-    .map((member) => [member.name, titleCase(member.name_en)]),
+  MEMBERS.filter((member) => member.name_en).map((member) => [member.name, titleCase(member.name_en)]),
 );
 
 // 日本語版・英語版の切り替え。どちらの文章もページに入れておき、<html data-lang> で片方だけを見せる
@@ -29,8 +28,8 @@ const setLang = (lang) => {
   for (const input of placeholders) {
     input.placeholder = lang === "en" ? input.dataset.placeholderEn : input.dataset.placeholderJa;
   }
-  // 作品の詳細を開いたまま切り替えたら、中身を描き直す
-  if (dialog.open && openedWorkId) renderWork(openedWorkId);
+  // 作品の詳細やメンバーの紹介を開いたまま切り替えたら、中身を描き直す
+  if (dialog.open) renderView();
 };
 
 langSwitch.hidden = false;
@@ -134,9 +133,10 @@ const renderPlayer = (box, work) => {
   return true;
 };
 
-let openedWorkId = null;
+// ポップアップに出しているもの。{ work: 作品の id, from: 戻り先のメンバーの番号 } か { member: メンバーの番号 }
+let view = null;
 
-const renderWork = (id) => {
+const renderWork = (id, fromMember) => {
   const work = WORKS[id];
   if (!work) throw new Error(`作品の定義がありません: ${id}`);
 
@@ -155,26 +155,142 @@ const renderWork = (id) => {
   $(".detail-text").hidden = isEnglish();
   renderCredits($(".detail-credits"), work.credits);
   renderLinks($(".detail-links"), work);
+  // メンバーの紹介から開いたときは、そのメンバーに戻るボタンを出す
+  const back = $(".detail-back");
+  back.hidden = fromMember == null;
+  if (!back.hidden) {
+    const member = MEMBERS[fromMember];
+    back.textContent = `← ${isEnglish() ? (MEMBER_NAMES_EN[member.name] ?? member.name) : member.name}`;
+  }
 };
 
-const openWork = (id) => {
-  renderWork(id);
-  openedWorkId = id;
-  dialog.showModal();
+// メンバーの紹介。アイコン・担当・名前・ひとことは、メンバー一覧のカードから写す（ないものは出さない）
+const workButtons = (group) => [...document.querySelectorAll(`#${group} .works [data-work]`)];
+
+const renderMember = (index) => {
+  const member = MEMBERS[index];
+  if (!member) throw new Error(`メンバーの定義がありません: ${index}`);
+  const card = document.querySelector(`.member[data-member="${index}"]`);
+  const profile = $(".member-profile");
+  profile.replaceChildren();
+  const avatar = card.querySelector(".avatar")?.cloneNode(true);
+  if (avatar) profile.append(avatar);
+  const text = document.createElement("div");
+  for (const p of card.querySelectorAll(":scope > p")) text.append(p.cloneNode(true));
+  profile.append(text);
+
+  // 関わった作品を、ページの一覧と同じ順に並べる。サムネイルも一覧から写す
+  for (const box of dialog.querySelectorAll(".member-works-group")) {
+    const list = box.querySelector("ul");
+    list.replaceChildren();
+    for (const button of workButtons(box.dataset.group)) {
+      const work = WORKS[button.dataset.work];
+      const roles = (work?.credits ?? []).filter((credit) => credit.name === member.name).map((credit) => term(credit.role));
+      if (!roles.length) continue;
+      const kind = KINDS[work.kind];
+      const item = Object.assign(document.createElement("button"), { type: "button", className: "member-work" });
+      item.dataset.open = work.id;
+      const thumb = button.querySelector(".thumb")?.cloneNode(true);
+      if (thumb) item.append(thumb);
+      const body = Object.assign(document.createElement("span"), { className: "member-work-body" });
+      body.append(
+        Object.assign(document.createElement("span"), {
+          className: "kind",
+          textContent: (isEnglish() ? (kind?.label_en ?? kind?.label) : kind?.label) ?? work.kind,
+        }),
+        Object.assign(document.createElement("span"), { className: "title", textContent: work.title }),
+        Object.assign(document.createElement("span"), { className: "creators", textContent: roles.join(" / ") }),
+      );
+      item.append(body);
+      const li = document.createElement("li");
+      li.append(item);
+      list.append(li);
+    }
+    box.hidden = !list.children.length;
+  }
+  $(".member-works").hidden = [...dialog.querySelectorAll(".member-works-group")].every((box) => box.hidden);
+};
+
+// 作品の行が入りきらないときだけ、まだ先がある側に「‹」「›」のボタンを出す
+const updateRowScroll = () => {
+  for (const row of dialog.querySelectorAll(".member-works-row")) {
+    const list = row.querySelector("ul");
+    const end = list.scrollWidth - list.clientWidth;
+    const prev = row.querySelector(".prev");
+    const next = row.querySelector(".next");
+    prev.hidden = list.scrollLeft <= 1;
+    next.hidden = list.scrollLeft >= end - 1;
+    prev.setAttribute("aria-label", isEnglish() ? "Previous" : "前へ");
+    next.setAttribute("aria-label", isEnglish() ? "Next" : "次へ");
+  }
+};
+
+for (const row of dialog.querySelectorAll(".member-works-row")) {
+  const list = row.querySelector("ul");
+  list.addEventListener("scroll", updateRowScroll, { passive: true });
+  // ボタン1回で、見えている幅の8割ぶん送る
+  row.querySelector(".prev").addEventListener("click", () => list.scrollBy({ left: -list.clientWidth * 0.8, behavior: "smooth" }));
+  row.querySelector(".next").addEventListener("click", () => list.scrollBy({ left: list.clientWidth * 0.8, behavior: "smooth" }));
+}
+window.addEventListener("resize", () => {
+  if (dialog.open) updateRowScroll();
+});
+
+// いま開いているものを描き直す。作品とメンバーのどちらを出すかもここで切り替える
+const renderView = () => {
+  const isMember = view.member != null;
+  $(".detail-work").hidden = isMember;
+  $(".detail-member").hidden = !isMember;
+  if (isMember) {
+    $(".detail-player").replaceChildren();
+    renderMember(view.member);
+    for (const list of dialog.querySelectorAll(".member-works-row ul")) list.scrollLeft = 0;
+    updateRowScroll();
+  } else {
+    renderWork(view.work, view.from);
+  }
+};
+
+const show = (next) => {
+  view = next;
+  renderView();
+  if (!dialog.open) dialog.showModal();
+  // 幅は表示してからでないと測れないので、開いたあとにボタンの出し入れを決める
+  if (view.member != null) updateRowScroll();
+  // 中身を入れ替えたら、先頭に読み上げ・キー操作の位置を戻す
+  dialog.scrollTop = 0;
+  (view.member != null ? $(".detail-member") : $(".detail-title")).focus();
 };
 
 // 作品の一覧と、お知らせの「作品を見る」のどちらからでも開く
 document.querySelectorAll("[data-work]").forEach((button) => {
-  button.addEventListener("click", () => openWork(button.dataset.work));
+  button.addEventListener("click", () => show({ work: button.dataset.work }));
 });
 
-// 枠の外をクリックしたら閉じる（Esc キーでも閉じる）
+document.querySelectorAll(".member-open").forEach((button) => {
+  button.addEventListener("click", () => show({ member: Number(button.closest(".member").dataset.member) }));
+});
+
 dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) dialog.close();
+  // 枠の外をクリックしたら閉じる（Esc キーでも閉じる）
+  if (e.target === dialog) {
+    dialog.close();
+    return;
+  }
+  // メンバーの紹介の作品を押したら、その作品の詳細に切り替える
+  const item = e.target.closest(".member-work");
+  if (item) {
+    show({ work: item.dataset.open, from: view.member });
+    return;
+  }
+  if (e.target.closest(".detail-back")) show({ member: view.from });
 });
 
 // 閉じたら動画を外して、再生を止める
-dialog.addEventListener("close", () => $(".detail-player").replaceChildren());
+dialog.addEventListener("close", () => {
+  $(".detail-player").replaceChildren();
+  view = null;
+});
 
 // お問い合わせフォームは、ページを移動せずに送信して結果を表示する。フォームが準備中のときは何もしない
 const form = document.querySelector(".contact-form");
