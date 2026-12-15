@@ -151,7 +151,7 @@ works:
     image: img/works/kirino-osanasa-to-maboroshi.webp
     image_alt: 「幼さと幻」の動画のサムネイル
     credits:
-      - role: 音楽
+      - role: 作詞・作曲・映像
         name: 霧乃 なぎせ
       - role: 歌唱
         name: 知声
@@ -168,7 +168,7 @@ works:
     image: img/works/kirino-paranoise.webp
     image_alt: 「パラノイズ」の動画のサムネイル
     credits:
-      - role: 音楽
+      - role: 作詞・作曲・映像
         name: 霧乃 なぎせ
       - role: 歌唱
         name: 知声
@@ -185,7 +185,7 @@ works:
     image: img/works/kirino-kuchizusamu.webp
     image_alt: 「口遊む」の動画のサムネイル
     credits:
-      - role: 音楽
+      - role: 作詞・作曲・映像
         name: 霧乃 なぎせ
       - role: 歌唱
         name: 知声
@@ -204,7 +204,7 @@ works:
     image: img/works/kirino-384400.webp
     image_alt: 無色透名祭Ⅱのロゴ
     credits:
-      - role: 音楽
+      - role: 作詞・作曲
         name: 霧乃 なぎせ
       - role: 歌唱
         name: 知声
@@ -328,6 +328,8 @@ en:
     原曲: Original Song
     映像: Video
     Remix: Remix
+    作詞・作曲: Lyrics / Music
+    作詞・作曲・映像: Lyrics / Music / Movie
     原案・企画・シナリオ: Original Story / Planning / Scenario
     プロデューサー・スクリプト: Producer / Script
     制作中: In Production
