@@ -211,26 +211,43 @@ const renderMember = (index) => {
   $(".member-works").hidden = [...dialog.querySelectorAll(".member-works-group")].every((box) => box.hidden);
 };
 
+// 行の中でのカードの左端の位置（行のスクロール量を含めた、行の左端からの距離）
+const cardLeft = (list, item) => item.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+
 // 作品の行が入りきらないときだけ、まだ先がある側に「‹」「›」のボタンを出す
 const updateRowScroll = () => {
   for (const row of dialog.querySelectorAll(".member-works-row")) {
     const list = row.querySelector("ul");
-    const end = list.scrollWidth - list.clientWidth;
+    const last = list.lastElementChild;
+    const contentEnd = last ? cardLeft(list, last) + last.offsetWidth : 0;
+    // 入りきらない行だけ、最後のカードも左端までスクロールできるよう末尾に余白をつける（style.css の .is-overflowing）
+    row.classList.toggle("is-overflowing", contentEnd > list.clientWidth + 1);
     const prev = row.querySelector(".prev");
     const next = row.querySelector(".next");
     prev.hidden = list.scrollLeft <= 1;
-    next.hidden = list.scrollLeft >= end - 1;
+    next.hidden = contentEnd <= list.scrollLeft + list.clientWidth + 1;
     prev.setAttribute("aria-label", isEnglish() ? "Previous" : "前へ");
     next.setAttribute("aria-label", isEnglish() ? "Next" : "次へ");
   }
 };
 
+// ボタン1回で、見えている枚数ぶん送り、送った先のカードの左端を行の左端にそろえる
+const scrollRow = (list, direction) => {
+  const items = [...list.children];
+  if (items.length < 2) return;
+  const stride = cardLeft(list, items[1]) - cardLeft(list, items[0]);
+  const gap = stride - items[0].offsetWidth;
+  const perPage = Math.max(1, Math.floor((list.clientWidth + gap) / stride));
+  const current = Math.max(0, items.findIndex((item) => cardLeft(list, item) >= list.scrollLeft - 1));
+  const target = Math.min(items.length - 1, Math.max(0, current + direction * perPage));
+  list.scrollTo({ left: cardLeft(list, items[target]), behavior: "smooth" });
+};
+
 for (const row of dialog.querySelectorAll(".member-works-row")) {
   const list = row.querySelector("ul");
   list.addEventListener("scroll", updateRowScroll, { passive: true });
-  // ボタン1回で、見えている幅の8割ぶん送る
-  row.querySelector(".prev").addEventListener("click", () => list.scrollBy({ left: -list.clientWidth * 0.8, behavior: "smooth" }));
-  row.querySelector(".next").addEventListener("click", () => list.scrollBy({ left: list.clientWidth * 0.8, behavior: "smooth" }));
+  row.querySelector(".prev").addEventListener("click", () => scrollRow(list, -1));
+  row.querySelector(".next").addEventListener("click", () => scrollRow(list, 1));
 }
 window.addEventListener("resize", () => {
   if (dialog.open) updateRowScroll();
@@ -239,6 +256,7 @@ window.addEventListener("resize", () => {
 // いま開いているものを描き直す。作品とメンバーのどちらを出すかもここで切り替える
 const renderView = () => {
   const isMember = view.member != null;
+  $(".detail-close").setAttribute("aria-label", isEnglish() ? "Close" : "閉じる");
   $(".detail-work").hidden = isMember;
   $(".detail-member").hidden = !isMember;
   if (isMember) {
@@ -284,6 +302,7 @@ dialog.addEventListener("click", (e) => {
     return;
   }
   if (e.target.closest(".detail-back")) show({ member: view.from });
+  if (e.target.closest(".detail-close")) dialog.close();
 });
 
 // 閉じたら動画を外して、再生を止める

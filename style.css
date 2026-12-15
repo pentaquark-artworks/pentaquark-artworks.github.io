@@ -1052,6 +1052,39 @@ html[data-lang="en"] .lang-ja {
   color: var(--muted);
 }
 
+/* 閉じるボタン。高さ 0 の帯を上に貼りつけ、ボタンはそこから右上の余白に出す（動画・画像の上に重なってもよい） */
+.detail-close-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+}
+
+.detail-close {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 0 2px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgb(31 31 43 / 0.15);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.detail-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* メンバーの紹介から開いた作品では、上にメンバーへ戻るボタンを出す。動画・画像は端まで広げず、ボタンの下に置く */
 .detail-back {
   margin: 0 0 16px;
@@ -1139,6 +1172,12 @@ html[data-lang="en"] .lang-ja {
 .member-works-row li {
   flex: 0 0 180px;
   scroll-snap-align: start;
+}
+
+/* 入りきらない行は、最後のカードも左端までスクロールできるよう、末尾に余白を足す */
+.member-works-row.is-overflowing ul::after {
+  content: "";
+  flex: 0 0 calc(100% - 180px - 16px);
 }
 
 .member-work {
