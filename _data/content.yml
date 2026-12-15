@@ -22,9 +22,9 @@ site:
   sns:
     - label: X
       url: https://x.com/_PentaQuark
-  # Google アナリティクスの測定ID（G- で始まるもの）。空のあいだは計測しない
-  # 公開した GitHub Pages の上でだけ動き、手元のプレビューでは計測しない
-  analytics_id:
+  # アクセス解析のID。Google アナリティクスの測定ID（G- で始まるもの）か、Google タグマネージャーのID（GTM- で始まるもの）
+  # 空のあいだは計測しない。公開した GitHub Pages の上でだけ動き、手元のプレビューでは計測しない
+  analytics_id: G-Z9DD69PH9H
   # analytics_id を入れたときに、ページのいちばん下に出す断り書き
   analytics_note:
     text: このサイトは Google アナリティクスを使っています
