@@ -25,6 +25,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <!-- 検索エンジン向けに、団体名・SNS・メンバーを機械が読める形で伝える（画面には出ない） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": {{ c.site.url | append: "#website" | jsonify }},
+        "url": {{ c.site.url | jsonify }},
+        "name": {{ c.site.name | jsonify }},
+        "alternateName": {{ c.site.name_en | jsonify }},
+        "inLanguage": "ja",
+        "publisher": { "@id": {{ c.site.url | append: "#organization" | jsonify }} }
+      },
+      {
+        "@type": "Organization",
+        "@id": {{ c.site.url | append: "#organization" | jsonify }},
+        "name": {{ c.site.name | jsonify }},
+        "alternateName": {{ c.site.name_en | jsonify }},
+        "url": {{ c.site.url | jsonify }},
+        "description": {{ c.site.description | jsonify }}
+        {%- if c.site.sns.size > 0 %},
+        "sameAs": [{% for s in c.site.sns %}{{ s.url | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor %}]
+        {%- endif %}
+        {%- if c.members.size > 0 %},
+        "member": [
+          {%- for member in c.members %}
+          {
+            "@type": "Person",
+            "name": {{ member.name | jsonify }}
+            {%- if member.sns.size > 0 %},
+            "sameAs": [{% for s in member.sns %}{{ s.url | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor %}]
+            {%- endif %}
+          }{% unless forloop.last %},{% endunless %}
+          {%- endfor %}
+        ]
+        {%- endif %}
+      }
+    ]
+  }
+  </script>
   {%- if jekyll.environment == "production" and c.site.analytics_id %}
   {%- assign analytics_prefix = c.site.analytics_id | slice: 0, 4 %}
   {%- if analytics_prefix == "GTM-" %}
