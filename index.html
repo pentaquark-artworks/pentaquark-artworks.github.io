@@ -301,7 +301,7 @@
               {%- when "niconico", "ニコニコ", "ニコニコ動画" %}{% assign icon = "niconico" %}
               {%- else %}{% assign icon = "link" %}
               {%- endcase %}
-              <li><a href="{{ link.url }}" target="_blank" rel="noopener"><svg class="sns-icon" aria-hidden="true"><use href="#icon-{{ icon }}"></use></svg>{{ link.label | escape }}</a></li>
+              <li><a href="{{ link.url }}" target="_blank" rel="noopener"{% if link.account %} aria-label="{{ link.label | escape }} {{ link.account | escape }}"{% endif %}><svg class="sns-icon" aria-hidden="true"><use href="#icon-{{ icon }}"></use></svg>{{ link.account | default: link.label | escape }}</a></li>
               {%- endfor %}
             </ul>
             {%- endif %}

@@ -18,9 +18,11 @@ site:
   # URLをSNSに貼ったときに、カードに大きく出す画像（横1200×縦630。なければ行ごと消す。文字だけのカードになる）
   og_image: img/ogp.jpg
   description: PentaQuarkは、2021年に集まった創作グループです。小説、音楽、シナリオなど、ジャンルを横断して活動しています。
-  # グループのSNSなど。ABOUT の紹介文の下に出す（書き方はメンバーの sns と同じ。なければ行ごと消す）
+  # グループのSNSなど。ABOUT の紹介文の下に、枠つきのボタンで出す（書き方はメンバーの sns と同じ。なければ行ごと消す）
+  # account を書くと、ボタンには label の代わりにアカウント名を出す（ロゴは label で決まる）
   sns:
     - label: X
+      account: "@_PentaQuark"
       url: https://x.com/_PentaQuark
   # アクセス解析のID。Google アナリティクスの測定ID（G- で始まるもの）か、Google タグマネージャーのID（GTM- で始まるもの）
   # 空のあいだは計測しない。公開した GitHub Pages の上でだけ動き、手元のプレビューでは計測しない

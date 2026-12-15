@@ -726,18 +726,35 @@ html[data-lang="en"] .lang-ja {
   text-underline-offset: 4px;
 }
 
-/* グループのSNS。紹介文から少し離し、文字も少し大きくする */
+/* グループのSNSは、送信ボタンと同じ細い枠のボタンにして目立たせる */
 .about-sns {
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
 .about-sns a {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 28px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.about-sns a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .about-sns .sns-icon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 /* お問い合わせ */
