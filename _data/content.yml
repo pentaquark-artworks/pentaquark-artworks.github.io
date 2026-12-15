@@ -282,8 +282,6 @@ members:
     sns:
       - label: note
         url: https://note.com/nanaharu7
-      - label: GitHub
-        url: https://github.com/nanaharu7
       - label: YouTube
         url: https://www.youtube.com/@nanaharu7
       - label: X
