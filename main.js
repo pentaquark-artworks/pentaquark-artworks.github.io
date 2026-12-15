@@ -104,6 +104,26 @@ const renderLinks = (box, work) => {
   }
 };
 
+// 連載・まとめ（entries）の各回。日付・タイトルを並べ、リンクがあれば行ごとリンクにする。並びはデータに書いた順
+const formatDate = (date) => String(date ?? "").slice(0, 10).replaceAll("-", ".");
+
+const renderEntries = (box, entries) => {
+  box.replaceChildren();
+  box.hidden = !entries?.length;
+  for (const entry of entries ?? []) {
+    const row = entry.url
+      ? Object.assign(document.createElement("a"), { href: entry.url, target: "_blank", rel: "noopener" })
+      : document.createElement("span");
+    row.className = "entry";
+    const date = Object.assign(document.createElement("time"), { textContent: formatDate(entry.date) });
+    if (entry.date) date.dateTime = String(entry.date).slice(0, 10);
+    row.append(date, Object.assign(document.createElement("span"), { className: "entry-title", textContent: entry.title }));
+    const li = document.createElement("li");
+    li.append(row);
+    box.append(li);
+  }
+};
+
 // 動画の URL から、埋め込み用の URL を作る。埋め込めないリンクなら null
 // - YouTube（youtu.be / watch?v= / shorts / embed の形）は、Cookie を残しにくい youtube-nocookie.com を使う
 // - niconico（nicovideo.jp/watch/sm〇〇 や nico.ms/sm〇〇 の形）は、公式の埋め込みプレーヤーを使う
@@ -154,6 +174,7 @@ const renderWork = (id, fromMember) => {
   $(".detail-text").textContent = work.text;
   $(".detail-text").hidden = isEnglish();
   renderCredits($(".detail-credits"), work.credits);
+  renderEntries($(".detail-entries"), work.entries);
   renderLinks($(".detail-links"), work);
   // メンバーの紹介から開いたときは、そのメンバーに戻るボタンを出す
   const back = $(".detail-back");

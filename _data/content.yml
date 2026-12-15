@@ -104,17 +104,20 @@ kinds:
     label_en: Novel Game
 
 # 作品。公開日（date）の新しい順に並ぶ。date のない作品（公開前）は、その後ろにここに書いた順で並ぶ
+# 連載やエッセイ集など、何回かに分けて出すものは1つの作品にまとめ、entries に各回を書く（最新の回の日付で並ぶ）
 # - id: 半角英数字の識別名（他の作品と重ならないもの。お知らせの work に書くもの）
 # - title: 作品名
 # - kind: 種類（上の kinds の id のどれか）
 # - date: 公開日（2026-12-14 の形。公開前なら行ごと消す）
-# - status: 近日公開・制作中などの補足（なければ行ごと消す）
+# - status: 近日公開・制作中・連載中・完結などの補足（なければ行ごと消す）
 # - summary: 一覧に出す短い紹介
 # - text: 詳細を開いたときの紹介・あらすじ（途中で改行するときは「text: |-」と書き、次の行から1行ずつ字下げして書く）
 # - image / image_alt: サムネイル画像のファイルと、その説明（なければ行ごと消す）
 # - credits: 担当。role（担当）と name（名前）を1組ずつ
 # - links: 公開先へのリンク。label（ボタンの文字。例: note / pixiv / YouTube / niconico）と url を1組ずつ
 #          公開前で、まだリンクがないときは行ごと消す
+# - entries: 連載・まとめの各回。title（タイトル）・date（公開日）・url（リンク。なければ行ごと消す）を1組ずつ、詳細に出したい順に書く
+#            entries を書いた作品は date を書かない。一覧の日付は最初と最新の回の年月（2023.05–2024.01）になる
 works:
   - id: bss
     title: ビー・エス・エス
@@ -335,6 +338,8 @@ en:
     原案・企画・シナリオ: Original Story / Planning / Scenario
     プロデューサー・スクリプト: Producer / Script
     制作中: In Production
+    連載中: Ongoing
+    完結: Completed
     近日公開: Coming Soon
     初音ミク: Hatsune Miku
     知声: Chis-A

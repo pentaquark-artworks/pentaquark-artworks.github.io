@@ -231,15 +231,29 @@
             {%- endfor %}
           </div>
           {%- endif %}
-          <!-- 公開日の新しい順に並べ、公開日のない作品（公開前）は書いた順で後ろに置く -->
-          {%- assign dated = group_works | sort: "date" | reverse %}
+          <!-- 公開日の新しい順に並べ、公開日のない作品（公開前）は書いた順で後ろに置く。連載・まとめ（entries のある作品）は最新の回の日付で並べる -->
+          {%- comment %}並べ替え用に「日付|何番目の作品か」の文字列を作り、文字列のまま新しい順に並べる{% endcomment %}
+          {%- assign sort_keys = "" %}
+          {%- for work in group_works %}
+          {%- assign sort_date = work.date %}
+          {%- if work.entries.size > 0 %}{% assign latest_entry = work.entries | sort: "date" | last %}{% assign sort_date = latest_entry.date %}{% endif %}
+          {%- if sort_date %}{% capture sort_key %}{{ sort_date | date: "%Y-%m-%d" }}|{{ forloop.index0 }}{% endcapture %}{% assign sort_keys = sort_keys | append: sort_key | append: "," %}{% endif %}
+          {%- endfor %}
+          {%- assign dated = sort_keys | split: "," | sort | reverse %}
           {%- assign member_names = c.members | map: "name" %}
           <ul class="works">
             {%- for pass in (1..2) %}
             {%- if pass == 1 %}{% assign list = dated %}{% else %}{% assign list = group_works %}{% endif %}
-            {%- for work in list %}
-            {%- if pass == 1 and work.date == nil %}{% continue %}{% endif %}
-            {%- if pass == 2 and work.date %}{% continue %}{% endif %}
+            {%- for item in list %}
+            {%- if pass == 1 %}
+            {%- comment %}末尾の「,」で空の要素ができる場合（python-liquid のプレビュー）は飛ばす{% endcomment %}
+            {%- if item == "" %}{% continue %}{% endif %}
+            {%- assign work_index = item | split: "|" | last | plus: 0 %}
+            {%- assign work = group_works[work_index] %}
+            {%- else %}
+            {%- assign work = item %}
+            {%- if work.date or work.entries.size > 0 %}{% continue %}{% endif %}
+            {%- endif %}
             {%- assign kind_label = work.kind %}
             {%- assign kind_label_en = work.kind %}
             {%- assign kind_image = nil %}
@@ -255,7 +269,7 @@
               <span class="thumb empty">Coming soon</span>
               {%- endif %}
               <span class="work-body">
-                <span class="kind"><span class="lang-ja">{{ kind_label | escape }}</span><span class="lang-en">{{ kind_label_en | escape }}</span>{% if work.date %}<time datetime="{{ work.date | date: "%Y-%m-%d" }}">{{ work.date | date: "%Y.%m.%d" }}</time>{% endif %}{% if work.status %}<em><span class="lang-ja">{{ work.status | escape }}</span><span class="lang-en">{{ c.en.terms[work.status] | default: work.status | escape }}</span></em>{% endif %}</span>
+                <span class="kind"><span class="lang-ja">{{ kind_label | escape }}</span><span class="lang-en">{{ kind_label_en | escape }}</span>{% if work.entries.size > 0 %}{% comment %}連載・まとめは、最初と最新の回の年月を「2023.05–2024.01」の形で出す。同じ月なら最新の回の日付だけ{% endcomment %}{% assign sorted_entries = work.entries | sort: "date" %}{% assign first_month = sorted_entries.first.date | date: "%Y.%m" %}{% assign last_month = sorted_entries.last.date | date: "%Y.%m" %}{% if first_month == last_month %}<time datetime="{{ sorted_entries.last.date | date: "%Y-%m-%d" }}">{{ sorted_entries.last.date | date: "%Y.%m.%d" }}</time>{% else %}<span class="period"><time datetime="{{ sorted_entries.first.date | date: "%Y-%m" }}">{{ first_month }}</time>–<time datetime="{{ sorted_entries.last.date | date: "%Y-%m" }}">{{ last_month }}</time></span>{% endif %}{% elsif work.date %}<time datetime="{{ work.date | date: "%Y-%m-%d" }}">{{ work.date | date: "%Y.%m.%d" }}</time>{% endif %}{% if work.status %}<em><span class="lang-ja">{{ work.status | escape }}</span><span class="lang-en">{{ c.en.terms[work.status] | default: work.status | escape }}</span></em>{% endif %}</span>
                 <span class="title">{{ work.title | escape }}</span>
                 {%- comment %}作った人の名前。クレジットのうちメンバーだけを、同じ人は1回にして並べる{% endcomment %}
                 {%- assign creators = "" %}
@@ -420,6 +434,7 @@
       <h3 class="detail-title" tabindex="-1" autofocus></h3>
       <p class="detail-text"></p>
       <dl class="detail-credits" hidden></dl>
+      <ol class="detail-entries" hidden></ol>
       <div class="detail-links"></div>
     </div>
     <!-- メンバーの紹介と、関わった作品の一覧（オリジナル作品と二次創作を1行ずつ並べ、入りきらない分は横にスクロールする） -->

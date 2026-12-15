@@ -565,6 +565,26 @@ html[data-lang="en"] .lang-ja {
   letter-spacing: 0.08em;
 }
 
+/* 連載・まとめの期間（2023.05–2024.01）。途中で折り返さず、入りきらなければまとめて次の行に送る */
+.kind .period {
+  display: inline-block;
+  margin-left: 12px;
+  font-family: var(--en);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.kind .period time {
+  margin-left: 0;
+}
+
+/* 期間のあとの「連載中」なども、途中で折り返さない */
+.kind .period ~ em {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .title {
   font-size: 16px;
   font-weight: 700;
@@ -1024,6 +1044,43 @@ html[data-lang="en"] .lang-ja {
 .detail-credits dd {
   margin: 0;
   color: var(--ink);
+}
+
+/* 連載・まとめの各回の一覧 */
+.detail-entries {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.detail-entries li {
+  border-bottom: 1px solid var(--line);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  padding: 10px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.entry time {
+  font-family: var(--en);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+a.entry .entry-title::after {
+  content: " →";
+  color: var(--accent);
+}
+
+a.entry:hover .entry-title {
+  color: var(--accent);
 }
 
 .detail-links {
