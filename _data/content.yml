@@ -293,6 +293,8 @@ members:
     sns:
       - label: カクヨム
         url: https://kakuyomu.jp/users/seichi_katoh
+      - label: X
+        url: https://x.com/seichi_katoh
 
   - name: 霧乃 なぎせ
     name_en: KIRINO NAGISE
