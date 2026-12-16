@@ -98,7 +98,7 @@ const renderLinks = (box, work) => {
     for (const link of work.links) {
       const a = Object.assign(document.createElement("a"), {
         href: link.url,
-        textContent: `${link.label} →`,
+        textContent: `${term(link.label)} →`,
         target: "_blank",
         rel: "noopener",
       });

@@ -68,6 +68,11 @@ news:
     text: PentaQuarkのWebサイトを公開しました。
     text_en: We have launched the PentaQuark website.
 
+  - date: 2026-12-16
+    type: release
+    text: Webアプリ『おともとせいかつ』を公開しました。
+    work: otomo-to-seikatsu
+
 # お知らせの種類。label は日本語版、label_en は英語版に出す名前
 news_types:
   - id: release
@@ -106,6 +111,9 @@ kinds:
   - id: music
     label: 音楽
     label_en: Music
+  - id: app
+    label: アプリ
+    label_en: App
   - id: video
     label: 動画
     label_en: Video
@@ -134,6 +142,21 @@ kinds:
 # - entries: 連載・まとめの各回。title（タイトル）・date（公開日）・url（リンク。なければ行ごと消す）を1組ずつ、詳細に出したい順に書く
 #            entries を書いた作品は date を書かない。一覧の日付は最初と最新の回の年月（2023.05–2024.01）になる
 works:
+  - id: otomo-to-seikatsu
+    title: おともとせいかつ
+    kind: app
+    date: 2026-12-16
+    summary: 生活を整えて、おともをそだてよう
+    text: 毎日の記録で、おともが育ちます。
+    image: img/works/otomo-to-seikatsu.webp
+    image_alt: 「おともとせいかつ」の題字と、部屋にいるおとも
+    credits:
+      - role: 企画・プログラム
+        name: 七瀬 陽
+    links:
+      - label: Webアプリ
+        url: https://nanaharu7.github.io/otomo-to-seikatsu/
+
   - id: bss
     title: ビー・エス・エス
     kind: literature
@@ -334,7 +357,7 @@ en:
     text: This site uses Google Analytics
     link_label: How Google uses data
     url: https://policies.google.com/technologies/partner-sites?hl=en
-  # 担当・作品の状態・名前の英語。メンバーの role（「 / 」で区切ったひとつずつ）、作品の credits の role と name、status に使う
+  # 担当・作品の状態・名前の英語。メンバーの role（「 / 」で区切ったひとつずつ）、作品の credits の role と name、status、links の label に使う
   # ここにない言葉は、英語版でも日本語のまま出す（メンバーの名前は、members の name_en を使う）
   terms:
     小説: Novel
@@ -355,6 +378,8 @@ en:
     作詞・作曲・映像: Lyrics / Music / Movie
     原案・企画・シナリオ: Original Story / Planning / Scenario
     プロデューサー・スクリプト: Producer / Script
+    企画・プログラム: Planning / Programming
+    Webアプリ: Web App
     制作中: In Production
     連載中: Ongoing
     完結: Completed
