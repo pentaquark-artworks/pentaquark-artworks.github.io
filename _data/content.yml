@@ -151,7 +151,7 @@ works:
     image: img/works/otomo-to-seikatsu.webp
     image_alt: 「おともとせいかつ」の題字と、部屋にいるおとも
     credits:
-      - role: 企画・プログラム
+      - role: 企画・開発
         name: 七瀬 陽
     links:
       - label: Webアプリ
@@ -378,7 +378,7 @@ en:
     作詞・作曲・映像: Lyrics / Music / Movie
     原案・企画・シナリオ: Original Story / Planning / Scenario
     プロデューサー・スクリプト: Producer / Script
-    企画・プログラム: Planning / Programming
+    企画・開発: Planning / Development
     Webアプリ: Web App
     制作中: In Production
     連載中: Ongoing
