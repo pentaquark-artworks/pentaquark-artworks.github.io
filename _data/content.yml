@@ -63,6 +63,16 @@ hero:
 #   英語版では、text_en がなければ「New Release ｜ 作品名」のように、種類と作品名だけを出す
 #   work のないお知らせ（info など）は、text_en を書いたときだけ英語版に出す
 news:
+  - date: 2026-12-18
+    type: release
+    text: PDF ビューワー『fubako』を公開しました。
+    work: fubako
+
+  - date: 2026-12-18
+    type: release
+    text: 縦書き小説エディタ『mizukuki』を公開しました。
+    work: mizukuki
+
   - date: 2026-12-16
     type: info
     text: PentaQuarkのWebサイトを公開しました。
@@ -142,6 +152,36 @@ kinds:
 # - entries: 連載・まとめの各回。title（タイトル）・date（公開日）・url（リンク。なければ行ごと消す）を1組ずつ、詳細に出したい順に書く
 #            entries を書いた作品は date を書かない。一覧の日付は最初と最新の回の年月（2023.05–2024.01）になる
 works:
+  - id: fubako
+    title: fubako
+    kind: app
+    date: 2026-12-18
+    summary: 同人誌を、本棚に並べて読もう
+    text: 同人誌の PDF を、見開きで読めます。
+    image: img/works/fubako.webp
+    image_alt: fubakoのアイコンと「PDF を、本のかたちで読む」の文字、縦書きの本を見開きで表示した画面
+    credits:
+      - role: 企画・開発
+        name: 七瀬 陽
+    links:
+      - label: BOOTH
+        url: https://nanaharu7.booth.pm/items/9422495
+
+  - id: mizukuki
+    title: mizukuki
+    kind: app
+    date: 2026-12-18
+    summary: 縦書きで書いて、文庫本にしよう
+    text: 縦書きで書いた小説を、文庫本の形の PDF にできます。
+    image: img/works/mizukuki.webp
+    image_alt: mizukukiのアイコンと「縦書き小説エディタ」の文字、縦書きの本文を見開きで表示したエディタの画面
+    credits:
+      - role: 企画・開発
+        name: 七瀬 陽
+    links:
+      - label: BOOTH
+        url: https://nanaharu7.booth.pm/items/9422488
+
   - id: otomo-to-seikatsu
     title: おともとせいかつ
     kind: app
