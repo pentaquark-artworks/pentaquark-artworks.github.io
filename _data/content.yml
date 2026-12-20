@@ -63,6 +63,11 @@ hero:
 #   英語版では、text_en がなければ「New Release ｜ 作品名」のように、種類と作品名だけを出す
 #   work のないお知らせ（info など）は、text_en を書いたときだけ英語版に出す
 news:
+  - date: 2026-12-20
+    type: release
+    text: 楽曲『でぃあまいふれーばー』を公開しました。
+    work: dear-my-flavor
+
   - date: 2026-12-18
     type: release
     text: PDF ビューワー『fubako』を公開しました。
@@ -152,6 +157,23 @@ kinds:
 # - entries: 連載・まとめの各回。title（タイトル）・date（公開日）・url（リンク。なければ行ごと消す）を1組ずつ、詳細に出したい順に書く
 #            entries を書いた作品は date を書かない。一覧の日付は最初と最新の回の年月（2023.05–2024.01）になる
 works:
+  - id: dear-my-flavor
+    title: でぃあまいふれーばー
+    kind: music
+    date: 2026-12-20
+    image: img/works/dear-my-flavor.webp
+    image_alt: 「でぃあまいふれーばー」の動画のサムネイル
+    credits:
+      - role: 作詞・作曲
+        name: 霧乃 なぎせ
+      - role: 作詞・映像
+        name: 七瀬 陽
+      - role: 歌唱
+        name: 音街ウナ・雨衣
+    links:
+      - label: YouTube
+        url: https://youtu.be/yonz1K-jj8Q
+
   - id: fubako
     title: fubako
     kind: app
@@ -418,6 +440,7 @@ en:
     Remix: Remix
     作詞・作曲: Lyrics / Music
     作詞・作曲・映像: Lyrics / Music / Movie
+    作詞・映像: Lyrics / Movie
     原案・企画・シナリオ: Original Story / Planning / Scenario
     プロデューサー・スクリプト: Producer / Script
     企画・開発: Planning / Development
@@ -428,6 +451,7 @@ en:
     近日公開: Coming Soon
     初音ミク: Hatsune Miku
     知声: Chis-A
+    音街ウナ・雨衣: Otomachi Una / Ui
     彗星ハネムーン / ナユタン星人 様: 彗星ハネムーン / NayutalieN
     ALIVE / D'elf 様: ALIVE / D'elf
 
