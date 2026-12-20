@@ -382,7 +382,8 @@ members:
   - name: 縫山 ぬい
     name_en: NUIYAMA NUI
     role: 音楽 / 動画 / イラスト
-    icon: person
+    icon: img/members/nuiyama-nui.webp
+    comment: 8畳の家に住んでいます。
 
   - name: 七瀬 陽
     name_en: NANASE HARU
