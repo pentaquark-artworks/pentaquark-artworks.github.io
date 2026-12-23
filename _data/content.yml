@@ -340,7 +340,7 @@ about:
 # メンバー。上から順に並ぶ
 # - name: 名前
 # - name_en: 名前のローマ字（なければ行ごと消す）
-# - role: 担当（複数あるときは「 / 」で区切る。小説 → シナリオ → 音楽 → 動画 → イラスト → プログラム → 企画 → 用務員 の順に並べる）
+# - role: 担当（複数あるときは「 / 」で区切る。小説 → 詩 → シナリオ → 音楽 → 動画 → イラスト → プログラム → 企画 → 用務員 の順に並べる）
 # - comment: ひとこと（なければ行ごと消す）
 # - icon: アイコン画像のファイル（img/members/ に置く。正方形。なければ行ごと消す。名前の1文字目を出す）
 #         画像がまだなく、名前の1文字目の代わりに灰色の人型を出したいときは「icon: person」と書く
@@ -373,7 +373,7 @@ members:
 
   - name: 俺が竜宮さんと一緒に武装蜂起して国会を占拠する夢小説
     name_en: ORE GA RYUGU-SAN TO ISSHO NI BUSOHOKI SHITE KOKKAI WO SENKYO SURU YUMESYOSETU
-    role: 小説
+    role: 小説 / 詩
     comment: 夢小説と呼んでください。あなたに、幸あらんことを。
     sns:
       - label: note
@@ -426,6 +426,7 @@ en:
   # ここにない言葉は、英語版でも日本語のまま出す（メンバーの名前は、members の name_en を使う）
   terms:
     小説: Novel
+    詩: Poetry
     シナリオ: Scenario
     音楽: Music
     動画: Video
